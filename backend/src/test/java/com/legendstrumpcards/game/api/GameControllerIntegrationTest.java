@@ -65,13 +65,14 @@ class GameControllerIntegrationTest {
 			Long legendId = jdbcTemplate.queryForObject(
 					"""
 					INSERT INTO legends (
-						name, country, role, era, rarity, source_url,
+						external_id, name, country, role, era, rarity, source_url,
 						stats_as_of, verified, active
-					) VALUES (?, 'India', 'BATTER', '2000S', 'CLASSIC',
+					) VALUES (?, ?, 'India', 'BATTER', '2000S', 'CLASSIC',
 						'https://verified.example.test/source', ?, TRUE, TRUE)
 					RETURNING id
 					""",
 					Long.class,
+					"test-player-" + i + "-india",
 					"Test Player " + i,
 					LocalDate.of(2025, 1, 1));
 			jdbcTemplate.update(

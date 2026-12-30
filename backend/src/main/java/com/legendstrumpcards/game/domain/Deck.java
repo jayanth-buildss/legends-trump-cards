@@ -32,4 +32,6 @@ public class Deck {
 	}
 	public Long getId(){return id;} public String getCode(){return code;} public String getName(){return name;}
 	public String getDescription(){return description;} public boolean isActive(){return active;}
+	public void setDescription(String description) { this.description = description; }
+	public void setActive(boolean active) { this.active = active; }
 }

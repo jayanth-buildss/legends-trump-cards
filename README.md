@@ -20,6 +20,46 @@ optimistic locking (`@Version`) protects game state; round operations also use a
 single-round updates. JdbcTemplate is not used by the game or room application slice; it is used only in test setup and
 should remain out of feature runtime code unless a future explicitly reviewed bulk/import or analytics operation requires it.
 
+## 2026 ODI Edition seed data
+
+The V1 dataset edition is `2026_ODI_V1`. The paused V1 catalog contains 120 attached CSV rows:
+
+- `backend/src/main/resources/data/seed/legend-core-60.csv`
+- `backend/src/main/resources/data/seed/era-stars-60.csv`
+
+The importer is disabled by default. Enable it only explicitly:
+
+```powershell
+Set-Location backend
+set SEED_ENABLED=true
+.\gradlew bootRun
+```
+
+The importer uses Apache Commons CSV, PostgreSQL advisory locking, SHA-256 file deduplication, and a JPA-first upsert/diff path. It does not delete missing players.
+
+Catalog verification filtering remains public-safe. Set `app.catalog.include-unverified=true` only in development:
+
+- default/prod: verified legends only;
+- dev profile: complete pending-audit cards may be included by local tooling only, with incomplete-audit warning.
+
+### Rating formula `v1.0`
+
+Volume gating is applied to batting and bowling ratings:
+
+- batting: 25+ matches and 1,000+ runs;
+- bowling: 25+ matches and 50+ wickets;
+- fielding: 25+ matches, otherwise rating starts at zero;
+- experience: `matches / 350`, capped at 100.
+
+Component weights:
+
+- batting: runs 40%, batting average 25%, strike rate 20%, hundreds 15%;
+- bowling: wickets 55%, lower bowling average 25%, lower economy 20%;
+- fielding: matches 30%, catches 70%;
+- overall: batting 35%, bowling 25%, fielding 20%, experience 20%.
+
+Rarity thresholds: LEGEND >=85, EPIC >=78, RARE >=70, CLASSIC <=69.
+
 The legend module is intentionally kept in a small flat vertical slice for now. It can move to `api/application/domain/infrastructure/dto` when it grows enough to justify the extra package boundaries.
 
 ## Local setup
@@ -51,6 +91,31 @@ Importers must:
 - skip unverified rows;
 - be idempotent;
 - support dry-run mode.
+
+## 2026 ODI seed importer
+
+Place the two seed CSVs in `backend/src/main/resources/data/seed/`. The importer reads
+`legend-core-60.csv` and `era-stars-60.csv`, validates 120 unique rows, and imports
+`Edition 2026_ODI_V1`.
+
+External IDs are deterministic slugs derived from `name-country`, for example
+`sachin-tendulkar-india`. The CSV `external_id` must match this value.
+
+The formula version is `1.0`. Ratings are stored in `legend_ratings` and raw ODI fields
+remain in `legend_stats`. Overall rarity thresholds are: LEGEND 85+, EPIC 78+, RARE 70+,
+otherwise CLASSIC. Bowling-average and economy are lower-is-better; batting volume,
+strike rate, runs, wickets, catches, matches, and highest score use performance
+volume gates rather than guessed values.
+
+Run with `app.seed.enabled=true` (and a profile/dev database) for automatic startup import.
+The default is false. Use the public `SeedImportService.dryRun()` method for a diff-only
+validation. PostgreSQL advisory lock `61012026` serializes real imports. Successful file
+SHA-256 hashes are audited and skipped on later runs.
+
+Catalog profile behavior:
+
+- Development: set `app.catalog.include-unverified=true` to inspect incomplete records.
+- Production: keep `app.catalog.include-unverified=false` (the default).
 
 To add a player, add a verified seed/import row with its legend record, ODI stats, deck membership, and active status. Do not guess career stats.
 
