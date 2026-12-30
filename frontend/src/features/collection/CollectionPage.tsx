@@ -228,9 +228,9 @@ export default function CollectionPage() {
 
             {selected?.stats && (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 12, background: 'var(--surface-muted)', border: '1px solid var(--border)' }}>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Rating</span>
-                  <strong style={{ fontSize: 24, fontWeight: 900, color: 'var(--navy-950)', fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 12, background: 'rgba(8, 14, 24, 0.72)', border: '1px solid var(--gold-line)' }}>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--gold-bright)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Rating</span>
+                  <strong style={{ fontSize: 24, fontWeight: 900, color: '#fff5d6', fontVariantNumeric: 'tabular-nums' }}>
                     {selected.stats.overallRating ?? '—'}
                   </strong>
                 </div>

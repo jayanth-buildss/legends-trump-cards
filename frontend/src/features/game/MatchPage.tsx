@@ -11,6 +11,21 @@ import { TrumpCard, TrumpCardBack } from './components/TrumpCard'
 import { useMatchController } from './hooks/useMatchController'
 import './styles/match.css'
 
+function DeckPile({ count, label, variant }: { count: number; label: string; variant: 'you' | 'opp' }) {
+  return (
+    <div className={`deck-pile is-${variant}`} aria-label={`${label}: ${count} cards`}>
+      <div className="deck-pile-inner">
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true">
+          <path d="M16 3L27 8V17C27 23.2 22.3 27.6 16 29C9.7 27.6 5 23.2 5 17V8L16 3Z" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M11 21L21 10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+        <strong className="deck-pile-count">{count}</strong>
+        <span className="deck-pile-label">{label}</span>
+      </div>
+    </div>
+  )
+}
+
 export default function MatchPage() {
   const { gameId } = useParams()
   const [searchParams] = useSearchParams()
@@ -49,31 +64,23 @@ export default function MatchPage() {
 
   if (loading) {
     return (
-      <main className="page-container arena-shell">
-        <div className="arena-title-row">
-          <div>
-            <nav className="breadcrumb" aria-label="Breadcrumb">
-              <button type="button" onClick={() => navigate('/')}>Home</button>
-              <span aria-hidden="true">›</span>
-              <strong>Match Centre</strong>
-            </nav>
-            <h1 className="arena-heading">Match Centre</h1>
-          </div>
-          <span className="edition-pill">Loading…</span>
+      <main className="battlefield-page">
+        <div className="bf-topbar">
+          <span className="bf-round-label">Preparing battlefield…</span>
         </div>
-        <section className="arena-duel">
-          <CardSkeleton label="Loading your card" />
-          <div className="arena-vs-badge">VS</div>
-          <CardSkeleton label="Loading opponent card" />
-        </section>
+        <div className="bf-board">
+          <div className="bf-zone-opp"><CardSkeleton label="Loading opponent" /></div>
+          <div className="bf-seam"><div className="bf-vs-medallion">VS</div></div>
+          <div className="bf-zone-you"><CardSkeleton label="Loading your card" /></div>
+        </div>
       </main>
     )
   }
 
   if (error && !game) {
     return (
-      <main className="page-container arena-shell">
-        <h1 className="arena-heading" style={{ marginBottom: 14 }}>Match Centre</h1>
+      <main className="page-container narrow">
+        <h1 className="eyebrow" style={{ marginBottom: 12 }}>Match Battlefield</h1>
         <ErrorState message={error} onRetry={() => void load()} />
       </main>
     )
@@ -81,7 +88,7 @@ export default function MatchPage() {
 
   if (!game || !view) {
     return (
-      <main className="page-container arena-shell">
+      <main className="page-container narrow">
         <EmptyState message="Match not found. Return home to start a new game." />
       </main>
     )
@@ -97,7 +104,7 @@ export default function MatchPage() {
           <p className="eyebrow">Match Abandoned</p>
           <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900 }}>{reasonText}</h1>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 14 }}>
-            This match was ended early because a player left the room. No winner was recorded.
+            This match ended early because a player left the room. No winner was recorded.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 8 }}>
             <button type="button" className="btn btn-teal" onClick={() => navigate('/room/create')}>Create New Room</button>
@@ -116,36 +123,16 @@ export default function MatchPage() {
     : (game.lastRound?.roundNumber ?? 0) + (isCompleted ? 0 : 1)
 
   const turnLabel = isRevealed
-    ? (revealed.callerIsHuman === false ? 'Opponent Called' : 'You Called')
+    ? (revealed.callerIsHuman === false ? `Opponent called ${getStatMeta(revealed.pickedStat).label}` : `You called ${getStatMeta(revealed.pickedStat).label}`)
     : isCompleted
-      ? 'Match Complete'
+      ? 'Match complete'
       : game.tiePotCardCount > 0
-        ? 'Tie Pot Battle'
+        ? `Tie pot battle (${game.tiePotCardCount} in pot)`
         : youAreCaller
-          ? 'Your Call'
-          : 'Opponent Calling'
-
-  const turnSub = isRevealed
-    ? getStatMeta(revealed.pickedStat).label
-    : isCompleted
-      ? 'Final scores locked'
-      : game.tiePotCardCount > 0
-        ? 'Winner takes the pot'
-        : youAreCaller
-          ? 'Select a stat to compare'
+          ? 'Your call — pick a stat below'
           : roomMode
-            ? 'Waiting for opponent pick'
-            : 'Let computer call its stat'
-
-  const turnTone = isRevealed
-    ? (revealed.tie ? 'pot' : revealed.winnerIsHuman === true ? 'you' : 'opp')
-    : isCompleted
-      ? 'done'
-      : game.tiePotCardCount > 0
-        ? 'pot'
-        : youAreCaller
-          ? 'you'
-          : 'opp'
+            ? 'Waiting for opponent to pick a stat'
+            : 'Opponent calling — resolving turn…'
 
   const cardHighlight = isRevealed
     ? (revealed.tie ? 'tie' : revealed.winnerIsHuman === true ? 'win' : 'loss')
@@ -167,34 +154,47 @@ export default function MatchPage() {
           opponentNotOut: Boolean(revealed.opponentCard.highestScoreNotOut),
         },
       )
-    : null
+    : turnLabel
 
   return (
-    <main className={`page-container arena-shell phase-${phase}`}>
-      <div className="arena-title-row">
-        <div>
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <button type="button" onClick={() => (roomMode && game.status === 'PLAYING' ? setConfirmLeave(true) : navigate('/'))}>Home</button>
-            <span aria-hidden="true">›</span>
-            <button type="button" onClick={() => (roomMode && game.status === 'PLAYING' ? setConfirmLeave(true) : navigate(roomMode ? '/room/create' : '/game/setup'))}>
-              {roomMode ? 'Friend Room' : 'Play'}
-            </button>
-            <span aria-hidden="true">›</span>
-            <strong>Match Centre</strong>
-          </nav>
-          <h1 className="arena-heading">Match Centre</h1>
+    <main className={`battlefield-page phase-${phase}`}>
+      {/* Score / Round / Tie Pot Top Center */}
+      <header className="bf-topbar">
+        <button
+          type="button"
+          className="btn btn-outline"
+          style={{ minHeight: 34, padding: '0 10px', fontSize: 11 }}
+          onClick={() => (roomMode && game.status === 'PLAYING' ? setConfirmLeave(true) : navigate('/'))}
+        >
+          ← {roomMode && game.status === 'PLAYING' ? 'Leave' : 'Home'}
+        </button>
+
+        <div className="bf-score-center" aria-label="Match score">
+          <div className={`bf-score-side is-you ${cardHighlight === 'win' ? 'score-bump' : ''}`}>
+            <span>{yourName}</span>
+            <strong>{game.humanCardCount}</strong>
+            {streak >= 2 && <span className="streak-pill" aria-label={`${streak} win streak`}>{streak}x</span>}
+          </div>
+
+          <div className="bf-center-meta">
+            <span className="bf-round-label">Round {displayRoundNumber}</span>
+            <span className={`bf-pot-badge ${game.tiePotCardCount > 0 ? 'is-active' : ''}`}>
+              Tie Pot: {game.tiePotCardCount}
+            </span>
+          </div>
+
+          <div className={`bf-score-side is-opp ${oppHighlight === 'win' ? 'score-bump' : ''}`}>
+            <strong>{game.opponentCardCount}</strong>
+            <span>{opponentName}</span>
+          </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+
+        <div className="bf-actions-right">
           <span className="live-match-pill">
-            {roomMode ? `Room ${roomCode}` : `Vs ${game.difficulty}`}
+            {roomMode ? `Room ${roomCode}` : game.difficulty}
           </span>
-          {roomMode && game.status === 'PLAYING' && (
-            <button type="button" className="btn btn-outline" style={{ minHeight: 34, padding: '0 12px', fontSize: 12 }} onClick={() => setConfirmLeave(true)}>
-              Leave
-            </button>
-          )}
         </div>
-      </div>
+      </header>
 
       {roomMode && opponentStatus !== 'CONNECTED' && (
         <div className="disconnect-banner" role="status">
@@ -209,161 +209,121 @@ export default function MatchPage() {
         </div>
       )}
 
-      <section className="arena-kpi-bar" aria-label="Match scoreboard">
-        <div className={`kpi-cell kpi-you ${cardHighlight === 'win' ? 'score-bump' : ''}`}>
-          <span className="kpi-avatar" aria-hidden="true">{yourName.slice(0, 2).toUpperCase()}</span>
-          <div>
-            <small className="kpi-label">{yourName}</small>
-            <div className="kpi-value-row">
-              <strong className="kpi-num">{game.humanCardCount}</strong>
-              <span className="kpi-unit">cards</span>
-              {streak >= 2 && <span className="streak-pill" aria-label={`${streak} win streak`}>{streak}x</span>}
-            </div>
-          </div>
-        </div>
-
-        <div className={`kpi-cell kpi-pot ${game.tiePotCardCount > 0 ? 'pot-active' : ''}`}>
-          <small className="kpi-label">Tie Pot</small>
-          <strong className="kpi-num">{game.tiePotCardCount}</strong>
-        </div>
-
-        <div className={`kpi-cell kpi-opp ${oppHighlight === 'win' ? 'score-bump' : ''}`}>
-          <div style={{ textAlign: 'right' }}>
-            <small className="kpi-label">{opponentName}</small>
-            <div className="kpi-value-row" style={{ justifyContent: 'flex-end' }}>
-              <span className="kpi-unit">cards</span>
-              <strong className="kpi-num">{game.opponentCardCount}</strong>
-            </div>
-          </div>
-          <span className="kpi-avatar is-opp" aria-hidden="true">{roomMode ? opponentName.slice(0, 2).toUpperCase() : 'AI'}</span>
-        </div>
-
-        <div className="kpi-cell kpi-round">
-          <small className="kpi-label">Round</small>
-          <strong className="kpi-num">R{displayRoundNumber}</strong>
-        </div>
-
-        <div className={`kpi-turn tone-${turnTone}`}>
-          <strong>{turnLabel}</strong>
-          <small>{turnSub}</small>
-        </div>
-      </section>
-
       {phase === 'colliding' && <div className="impact-flash" aria-hidden="true" />}
 
-      <section className="arena-duel" aria-label="Current cards duel">
-        <div className={`duel-slot slot-you ${phase === 'colliding' ? 'collide-you' : ''}`}>
-          {view.yourCard ? (
-            <TrumpCard card={view.yourCard} side="you" highlight={cardHighlight} />
+      <div className="bf-layout">
+        {/* Battle History Left */}
+        <aside className="bf-history-panel" aria-label="Battle history">
+          <div className="history-card-head">
+            <strong>Battle History</strong>
+            <span>{history.length} rounds</span>
+          </div>
+          {history.length === 0 ? (
+            <p className="history-empty">Resolved rounds appear here.</p>
           ) : (
-            <CardSkeleton label="No active card" />
+            <RoundHistoryStrip rounds={history} />
           )}
-        </div>
+        </aside>
 
-        <div className="arena-vs-col" aria-hidden="true">
-          <div className="arena-vs-badge">VS</div>
-          <span className="vs-caption">{isRevealed ? 'Revealed' : 'Hidden until reveal'}</span>
-        </div>
-
-        <div className={`duel-slot slot-opp flip-scene ${isRevealed && view.opponentCard ? 'is-flipped' : ''} ${phase === 'colliding' ? 'collide-opp' : ''}`}>
-          <div className="flip-inner">
-            <div className="flip-face flip-front">
-              <TrumpCardBack
-                deckCount={game.opponentCardCount}
-                tiePotCount={game.tiePotCardCount}
-                thinking={!youAreCaller && !isCompleted && !roomMode && phase === 'colliding'}
-                difficulty={game.difficulty}
-              />
+        {/* Main Battlefield Board */}
+        <section className="bf-board" aria-label="Battlefield">
+          {/* OPPONENT RED ZONE (Top): deck pile left, zone label center, hidden card right */}
+          <div className="bf-zone-opp">
+            <DeckPile count={game.opponentCardCount} label="Opp Deck" variant="opp" />
+            <span className="bf-zone-banner">Opponent’s Zone</span>
+            <div className={`duel-slot flip-scene ${isRevealed && view.opponentCard ? 'is-flipped' : ''} ${phase === 'colliding' ? 'collide-opp' : ''}`}>
+              <div className="flip-inner">
+                <div className="flip-face flip-front">
+                  <TrumpCardBack
+                    deckCount={game.opponentCardCount}
+                    tiePotCount={game.tiePotCardCount}
+                    thinking={!youAreCaller && !isCompleted && !roomMode && phase === 'colliding'}
+                    difficulty={game.difficulty}
+                  />
+                </div>
+                <div className="flip-face flip-back">
+                  {view.opponentCard && (
+                    <TrumpCard card={view.opponentCard} side="opponent" highlight={oppHighlight} />
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="flip-face flip-back">
-              {view.opponentCard && (
-                <TrumpCard card={view.opponentCard} side="opponent" highlight={oppHighlight} />
+          </div>
+
+          {/* LAVA / STONE CENTER SEAM + GOLD VS + STAT CALL BUTTONS */}
+          <div className="bf-seam">
+            <div className="bf-seam-row">
+              <div className="bf-vs-medallion" aria-hidden="true">VS</div>
+              <div className="banner-slot" aria-live="polite">
+                <div className={`winner-banner tone-${isRevealed ? (revealed?.tie ? 'tie' : revealed?.winnerIsHuman === true ? 'win' : 'loss') : 'idle'}`}>
+                  {bannerText}
+                </div>
+                {isRevealed && (
+                  <button type="button" className="btn btn-teal" style={{ minHeight: 40, padding: '0 14px', fontSize: 12 }} onClick={nextRound}>
+                    {isCompleted ? 'Final Result →' : 'Next Round →'}
+                  </button>
+                )}
+                {!isRevealed && !isCompleted && !roomMode && !youAreCaller && (
+                  <button
+                    type="button"
+                    className="btn btn-navy"
+                    style={{ minHeight: 40, padding: '0 14px', fontSize: 12 }}
+                    disabled={view.isLocked}
+                    onClick={() => void triggerComputerTurn()}
+                  >
+                    {view.isLocked ? 'Resolving…' : 'Let Computer Call →'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {!view.showFinalResult && view.yourCard && (
+              <StatBattlePanel
+                card={view.yourCard}
+                revealedRound={revealed}
+                isRevealed={isRevealed}
+                canPick={youAreCaller && !isRevealed && !view.isLocked && !isCompleted}
+                disabledReason={
+                  isRevealed
+                    ? 'Click Next Round to continue'
+                    : roomMode
+                      ? 'Waiting for opponent turn in room'
+                      : 'Computer is calling…'
+                }
+                pickingStat={pickingStat}
+                onPick={key => void pick(key)}
+              />
+            )}
+
+            {view.showFinalResult && (
+              <MatchResultModal
+                youWon={youWonMatch}
+                youScore={game.humanCardCount}
+                opponentScore={game.opponentCardCount}
+                rounds={history}
+                bestCard={bestCard}
+                biggestWin={biggestWin}
+                busy={rematchBusy}
+                onRematch={() => void rematch()}
+                onChangeDeck={() => navigate(roomMode ? '/room/create' : '/game/setup')}
+              />
+            )}
+          </div>
+
+          {/* YOUR BLUE ZONE (Bottom): your gold-framed card left, zone label center, your deck pile right */}
+          <div className="bf-zone-you">
+            <div className={`duel-slot ${phase === 'colliding' ? 'collide-you' : ''}`}>
+              {view.yourCard ? (
+                <TrumpCard card={view.yourCard} side="you" highlight={cardHighlight} />
+              ) : (
+                <CardSkeleton label="No active card" />
               )}
             </div>
+            <span className="bf-zone-banner">Your Zone</span>
+            <DeckPile count={game.humanCardCount} label="Your Deck" variant="you" />
           </div>
-        </div>
-      </section>
-
-      <div className="banner-slot" aria-live="polite" style={{ gap: 10, flexWrap: 'wrap' }}>
-        {bannerText ? (
-          <div className={`winner-banner tone-${revealed?.tie ? 'tie' : revealed?.winnerIsHuman === true ? 'win' : 'loss'}`} style={{ flex: 1 }}>
-            {bannerText}
-          </div>
-        ) : (
-          <div className="winner-banner tone-idle" style={{ flex: 1 }}>
-            {isCompleted
-              ? 'All rounds complete'
-              : youAreCaller
-                ? 'Choose a stat below to reveal the opponent card'
-                : roomMode
-                  ? 'Waiting for opponent to choose a stat'
-                  : 'It is the computer’s turn to call a stat'}
-          </div>
-        )}
-
-        {isRevealed && (
-          <button type="button" className="btn btn-teal" onClick={nextRound}>
-            {isCompleted ? 'View Final Result →' : 'Next Round →'}
-          </button>
-        )}
-
-        {!isRevealed && !isCompleted && !roomMode && !youAreCaller && (
-          <button
-            type="button"
-            className="btn btn-navy"
-            disabled={view.isLocked}
-            onClick={() => void triggerComputerTurn()}
-          >
-            {view.isLocked ? 'Resolving…' : 'Let Computer Call →'}
-          </button>
-        )}
+        </section>
       </div>
-
-      {!view.showFinalResult && view.yourCard && (
-        <div className="arena-bottom-grid">
-          <StatBattlePanel
-            card={view.yourCard}
-            revealedRound={revealed}
-            isRevealed={isRevealed}
-            canPick={youAreCaller && !isRevealed && !view.isLocked && !isCompleted}
-            disabledReason={
-              isRevealed
-                ? 'Click Next Round to continue'
-                : roomMode
-                  ? 'Waiting for opponent turn in room'
-                  : 'Click "Let Computer Call" to reveal this round'
-            }
-            pickingStat={pickingStat}
-            onPick={key => void pick(key)}
-          />
-
-          <aside className="history-card surface-card" aria-label="Round history">
-            <div className="history-card-head">
-              <strong>Round History</strong>
-              <span>{history.length} played</span>
-            </div>
-            {history.length === 0 ? (
-              <p className="history-empty">Your resolved rounds will appear here.</p>
-            ) : (
-              <RoundHistoryStrip rounds={history} />
-            )}
-          </aside>
-        </div>
-      )}
-
-      {view.showFinalResult && (
-        <MatchResultModal
-          youWon={youWonMatch}
-          youScore={game.humanCardCount}
-          opponentScore={game.opponentCardCount}
-          rounds={history}
-          bestCard={bestCard}
-          biggestWin={biggestWin}
-          busy={rematchBusy}
-          onRematch={() => void rematch()}
-          onChangeDeck={() => navigate(roomMode ? '/room/create' : '/game/setup')}
-        />
-      )}
 
       <LeaveRoomModal
         open={confirmLeave}
