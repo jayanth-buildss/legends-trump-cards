@@ -108,4 +108,5 @@ public class LegendStats {
 	public Integer getFieldingRating() { return fieldingRating; }
 	public Integer getExperienceRating() { return experienceRating; }
 	public Integer getOverallRating() { return overallRating; }
+	public void setMatches(Integer matches) { this.matches = matches; }
 }

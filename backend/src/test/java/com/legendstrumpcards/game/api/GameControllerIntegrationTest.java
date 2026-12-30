@@ -12,6 +12,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import com.legendstrumpcards.TestcontainersConfiguration;
+import com.legendstrumpcards.legend.LegendStats;
+import com.legendstrumpcards.legend.LegendStatsRepository;
 import jakarta.persistence.EntityManager;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -32,6 +34,9 @@ class GameControllerIntegrationTest {
 
 	@Autowired
 	private EntityManager entityManager;
+
+	@Autowired
+	private LegendStatsRepository legendStatsRepository;
 
 	private Long deckId;
 
@@ -156,25 +161,22 @@ class GameControllerIntegrationTest {
 		UUID opponentId = jdbcTemplate.queryForObject(
 				"SELECT id FROM game_players WHERE game_id = ? AND id <> ?",
 				UUID.class, gameId, callerId);
-		jdbcTemplate.update("""
-				UPDATE legend_stats s
-				SET matches = 200
-				WHERE s.legend_id = (
-					SELECT gc.legend_id FROM game_cards gc
-					WHERE gc.game_id = ? AND gc.player_id = ? AND gc.in_tie_pot = FALSE
-					ORDER BY gc.deck_position LIMIT 1
-				)
-				""", gameId, callerId);
-		jdbcTemplate.update("""
-				UPDATE legend_stats s
-				SET matches = 50
-				WHERE s.legend_id = (
-					SELECT gc.legend_id FROM game_cards gc
-					WHERE gc.game_id = ? AND gc.player_id = ? AND gc.in_tie_pot = FALSE
-					ORDER BY gc.deck_position LIMIT 1
-				)
-				""", gameId, opponentId);
-		entityManager.clear();
+		Long callerLegendId = jdbcTemplate.queryForObject("""
+				SELECT gc.legend_id FROM game_cards gc
+				WHERE gc.game_id = ? AND gc.player_id = ? AND gc.in_tie_pot = FALSE
+				ORDER BY gc.deck_position LIMIT 1
+				""", Long.class, gameId, callerId);
+		Long opponentLegendId = jdbcTemplate.queryForObject("""
+				SELECT gc.legend_id FROM game_cards gc
+				WHERE gc.game_id = ? AND gc.player_id = ? AND gc.in_tie_pot = FALSE
+				ORDER BY gc.deck_position LIMIT 1
+				""", Long.class, gameId, opponentId);
+		LegendStats callerStats = legendStatsRepository.findById(callerLegendId).orElseThrow();
+		LegendStats opponentStats = legendStatsRepository.findById(opponentLegendId).orElseThrow();
+		callerStats.setMatches(200);
+		opponentStats.setMatches(50);
+		legendStatsRepository.saveAndFlush(callerStats);
+		legendStatsRepository.saveAndFlush(opponentStats);
 
 		mockMvc.perform(post("/api/games/{gameId}/rounds/2/pick", gameId)
 						.header("Idempotency-Key", "win-round")
