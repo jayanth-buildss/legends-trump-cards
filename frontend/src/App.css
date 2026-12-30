@@ -1,0 +1,81 @@
+.home {
+  min-height: 100svh;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  background: linear-gradient(160deg, #071b33 0%, #0b2d4f 55%, #123e69 100%);
+  color: #fff;
+}
+
+.hero-card {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  padding: 32px 24px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.22);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #79d7ff;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-card h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(48px, 15vw, 76px);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  margin: 16px auto 0;
+  max-width: 320px;
+  color: #d4e7f7;
+}
+
+.game-actions,
+.quick-links {
+  display: grid;
+  gap: 12px;
+}
+
+.game-actions button,
+.quick-links button {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.primary-action {
+  background: #f6c344;
+  color: #071b33;
+}
+
+.secondary-action,
+.quick-links button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.quick-links {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.quick-links button {
+  min-height: 64px;
+  padding: 8px;
+  font-size: 14px;
+}
