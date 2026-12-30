@@ -39,6 +39,8 @@ class LegendControllerIntegrationTest {
 
 	@BeforeEach
 	void setUp() {
+		jdbcTemplate.update("DELETE FROM rooms");
+		jdbcTemplate.update("DELETE FROM room_players");
 		jdbcTemplate.update("DELETE FROM game_rounds");
 		jdbcTemplate.update("DELETE FROM game_cards");
 		jdbcTemplate.update("DELETE FROM games");

@@ -7,6 +7,7 @@ public interface GameRepository {
 	Long findActiveDeckId(String deckCode);
 	List<Long> findEligibleLegendIds(Long deckId);
 	void insertGame(UUID gameId, String difficulty, int cardsEach, Long deckId, long seed);
+	void insertFriendGame(UUID gameId, String difficulty, int cardsEach, Long deckId, long seed);
 	void insertPlayer(UUID playerId, UUID gameId, String displayName, String playerType, int seat, int cardCount);
 	void setCurrentTurn(UUID gameId, UUID callerId);
 	GameRow findById(UUID gameId);

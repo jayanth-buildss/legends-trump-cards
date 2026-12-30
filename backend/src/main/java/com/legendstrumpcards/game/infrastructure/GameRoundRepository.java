@@ -103,7 +103,12 @@ public class GameRoundRepository {
 		Long opponentCardId = rs.getLong("opponent_card_id");
 
 		UUID humanId = gameRepository.findPlayerId(gameId, "HUMAN");
-		UUID computerId = gameRepository.findPlayerId(gameId, "COMPUTER");
+		UUID opponentId;
+		try {
+			opponentId = gameRepository.findPlayerId(gameId, "COMPUTER");
+		} catch (org.springframework.dao.EmptyResultDataAccessException exception) {
+			opponentId = gameRepository.findPlayerId(gameId, "GUEST");
+		}
 		var callerCard = cardRepository.findCard(gameId, callerCardId);
 		var opponentCard = cardRepository.findCard(gameId, opponentCardId);
 		var humanCard = callerCard;
