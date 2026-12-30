@@ -31,4 +31,17 @@ class StatComparatorTest {
 				StatComparator.Result.TIE,
 				StatComparator.compare(OdiStat.CATCHES, new BigDecimal("50"), new BigDecimal("50")));
 	}
+
+	@Test
+	void qualifiedStatBeatsNullAndBothNullIsTie() {
+		assertEquals(
+				StatComparator.Result.LEFT,
+				StatComparator.compare(OdiStat.BOWLING_AVERAGE, new BigDecimal("24.38"), null));
+		assertEquals(
+				StatComparator.Result.RIGHT,
+				StatComparator.compare(OdiStat.ECONOMY, null, new BigDecimal("4.79")));
+		assertEquals(
+				StatComparator.Result.TIE,
+				StatComparator.compare(OdiStat.BOWLING_AVERAGE, null, null));
+	}
 }

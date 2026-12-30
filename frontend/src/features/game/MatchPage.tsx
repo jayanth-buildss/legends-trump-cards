@@ -1,6 +1,6 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { EmptyState, ErrorState } from '../shared/components/Status'
-import { formatBannerText } from '../shared/format/stats'
+import { formatBannerText, getStatMeta } from '../shared/format/stats'
 import { CardSkeleton } from '../shared/ui/CardSkeleton'
 import { MatchResultModal } from './components/MatchResultModal'
 import { RoundHistoryStrip } from './components/RoundHistoryStrip'
@@ -17,6 +17,7 @@ export default function MatchPage() {
 
   const {
     game,
+    view,
     roomMode,
     yourName,
     opponentName,
@@ -27,7 +28,6 @@ export default function MatchPage() {
     error,
     pickingStat,
     phase,
-    displayRound,
     history,
     streak,
     rematchBusy,
@@ -35,6 +35,8 @@ export default function MatchPage() {
     biggestWin,
     load,
     pick,
+    triggerComputerTurn,
+    nextRound,
     rematch,
   } = useMatchController(gameId, roomCode)
 
@@ -70,7 +72,7 @@ export default function MatchPage() {
     )
   }
 
-  if (!game) {
+  if (!game || !view) {
     return (
       <main className="page-container arena-shell">
         <EmptyState message="Match not found. Return home to start a new game." />
@@ -79,56 +81,61 @@ export default function MatchPage() {
   }
 
   const isCompleted = game.status === 'COMPLETED'
-  const showReveal = (phase === 'revealing' || phase === 'settled') && displayRound != null
-  const currentRoundNumber = (game.lastRound?.roundNumber ?? 0) + (isCompleted ? 0 : 1)
+  const revealed = view.revealedRound
+  const isRevealed = view.isRevealed && revealed != null
+  const displayRoundNumber = isRevealed
+    ? revealed.roundNumber
+    : (game.lastRound?.roundNumber ?? 0) + (isCompleted ? 0 : 1)
 
-  const turnLabel = isCompleted
-    ? 'Match Complete'
-    : game.tiePotCardCount > 0
-      ? 'Tie Pot Battle'
-      : youAreCaller
-        ? 'Your Call'
-        : 'Opponent Calling'
+  const turnLabel = isRevealed
+    ? (revealed.callerIsHuman === false ? 'Opponent Called' : 'You Called')
+    : isCompleted
+      ? 'Match Complete'
+      : game.tiePotCardCount > 0
+        ? 'Tie Pot Battle'
+        : youAreCaller
+          ? 'Your Call'
+          : 'Opponent Calling'
 
-  const turnSub = isCompleted
-    ? 'Final scores locked'
-    : game.tiePotCardCount > 0
-      ? 'Winner takes the pot'
-      : youAreCaller
-        ? 'Select a stat to compare'
-        : 'Waiting for pick'
+  const turnSub = isRevealed
+    ? getStatMeta(revealed.pickedStat).label
+    : isCompleted
+      ? 'Final scores locked'
+      : game.tiePotCardCount > 0
+        ? 'Winner takes the pot'
+        : youAreCaller
+          ? 'Select a stat to compare'
+          : roomMode
+            ? 'Waiting for opponent pick'
+            : 'Let computer call its stat'
 
-  const turnTone = isCompleted
-    ? 'done'
-    : game.tiePotCardCount > 0
-      ? 'pot'
-      : youAreCaller
-        ? 'you'
-        : 'opp'
+  const turnTone = isRevealed
+    ? (revealed.tie ? 'pot' : revealed.winnerIsHuman === true ? 'you' : 'opp')
+    : isCompleted
+      ? 'done'
+      : game.tiePotCardCount > 0
+        ? 'pot'
+        : youAreCaller
+          ? 'you'
+          : 'opp'
 
-  const cardHighlight = showReveal && displayRound
-    ? (displayRound.tie ? 'tie' : displayRound.winnerIsHuman === true ? 'win' : 'loss')
+  const cardHighlight = isRevealed
+    ? (revealed.tie ? 'tie' : revealed.winnerIsHuman === true ? 'win' : 'loss')
     : null
 
-  const oppHighlight = showReveal && displayRound
-    ? (displayRound.tie ? 'tie' : displayRound.winnerIsHuman === false ? 'win' : 'loss')
+  const oppHighlight = isRevealed
+    ? (revealed.tie ? 'tie' : revealed.winnerIsHuman === false ? 'win' : 'loss')
     : null
 
-  const bannerText = showReveal && displayRound
+  const bannerText = isRevealed
     ? formatBannerText(
-        displayRound.pickedStat,
-        displayRound.humanValue,
-        displayRound.opponentValue,
-        displayRound.winnerIsHuman ?? null,
-        displayRound.tie,
+        revealed.pickedStat,
+        revealed.humanValue,
+        revealed.opponentValue,
+        revealed.winnerIsHuman ?? null,
+        revealed.tie,
       )
     : null
-
-  const yourCardToShow = showReveal && displayRound && phase === 'revealing'
-    ? displayRound.humanCard
-    : game.humanTopCard
-
-  const oppCardRevealed = showReveal && displayRound ? displayRound.opponentCard : null
 
   return (
     <main className={`page-container arena-shell phase-${phase}`}>
@@ -163,7 +170,6 @@ export default function MatchPage() {
         </div>
       )}
 
-      {/* KPI Scoreboard Bar: You left, Tie pot center, Opponent right */}
       <section className="arena-kpi-bar" aria-label="Match scoreboard">
         <div className={`kpi-cell kpi-you ${cardHighlight === 'win' ? 'score-bump' : ''}`}>
           <span className="kpi-avatar" aria-hidden="true">{yourName.slice(0, 2).toUpperCase()}</span>
@@ -195,7 +201,7 @@ export default function MatchPage() {
 
         <div className="kpi-cell kpi-round">
           <small className="kpi-label">Round</small>
-          <strong className="kpi-num">R{currentRoundNumber}</strong>
+          <strong className="kpi-num">R{displayRoundNumber}</strong>
         </div>
 
         <div className={`kpi-turn tone-${turnTone}`}>
@@ -206,11 +212,10 @@ export default function MatchPage() {
 
       {phase === 'colliding' && <div className="impact-flash" aria-hidden="true" />}
 
-      {/* Duel Stage: Your card left, VS, Opponent hidden card right */}
       <section className="arena-duel" aria-label="Current cards duel">
         <div className={`duel-slot slot-you ${phase === 'colliding' ? 'collide-you' : ''}`}>
-          {yourCardToShow ? (
-            <TrumpCard card={yourCardToShow} side="you" highlight={cardHighlight} />
+          {view.yourCard ? (
+            <TrumpCard card={view.yourCard} side="you" highlight={cardHighlight} />
           ) : (
             <CardSkeleton label="No active card" />
           )}
@@ -218,52 +223,77 @@ export default function MatchPage() {
 
         <div className="arena-vs-col" aria-hidden="true">
           <div className="arena-vs-badge">VS</div>
-          <span className="vs-caption">{showReveal ? 'Revealed' : 'Hidden until reveal'}</span>
+          <span className="vs-caption">{isRevealed ? 'Revealed' : 'Hidden until reveal'}</span>
         </div>
 
-        <div className={`duel-slot slot-opp flip-scene ${showReveal && oppCardRevealed ? 'is-flipped' : ''} ${phase === 'colliding' ? 'collide-opp' : ''}`}>
+        <div className={`duel-slot slot-opp flip-scene ${isRevealed && view.opponentCard ? 'is-flipped' : ''} ${phase === 'colliding' ? 'collide-opp' : ''}`}>
           <div className="flip-inner">
             <div className="flip-face flip-front">
               <TrumpCardBack
                 deckCount={game.opponentCardCount}
                 tiePotCount={game.tiePotCardCount}
-                thinking={!youAreCaller && !isCompleted && !roomMode}
+                thinking={!youAreCaller && !isCompleted && !roomMode && phase === 'colliding'}
                 difficulty={game.difficulty}
               />
             </div>
             <div className="flip-face flip-back">
-              {oppCardRevealed && (
-                <TrumpCard card={oppCardRevealed} side="opponent" highlight={oppHighlight} />
+              {view.opponentCard && (
+                <TrumpCard card={view.opponentCard} side="opponent" highlight={oppHighlight} />
               )}
             </div>
           </div>
         </div>
       </section>
 
-      <div className="banner-slot" aria-live="polite">
+      <div className="banner-slot" aria-live="polite" style={{ gap: 10, flexWrap: 'wrap' }}>
         {bannerText ? (
-          <div className={`winner-banner tone-${displayRound?.tie ? 'tie' : displayRound?.winnerIsHuman === true ? 'win' : 'loss'}`}>
+          <div className={`winner-banner tone-${revealed?.tie ? 'tie' : revealed?.winnerIsHuman === true ? 'win' : 'loss'}`} style={{ flex: 1 }}>
             {bannerText}
           </div>
         ) : (
-          <div className="winner-banner tone-idle">
+          <div className="winner-banner tone-idle" style={{ flex: 1 }}>
             {isCompleted
               ? 'All rounds complete'
               : youAreCaller
                 ? 'Choose a stat below to reveal the opponent card'
-                : 'Waiting for opponent to choose a stat'}
+                : roomMode
+                  ? 'Waiting for opponent to choose a stat'
+                  : 'It is the computer’s turn to call a stat'}
           </div>
+        )}
+
+        {isRevealed && (
+          <button type="button" className="btn btn-teal" onClick={nextRound}>
+            {isCompleted ? 'View Final Result →' : 'Next Round →'}
+          </button>
+        )}
+
+        {!isRevealed && !isCompleted && !roomMode && !youAreCaller && (
+          <button
+            type="button"
+            className="btn btn-navy"
+            disabled={view.isLocked}
+            onClick={() => void triggerComputerTurn()}
+          >
+            {view.isLocked ? 'Resolving…' : 'Let Computer Call →'}
+          </button>
         )}
       </div>
 
-      {!isCompleted && game.humanTopCard && (
+      {!view.showFinalResult && view.yourCard && (
         <div className="arena-bottom-grid">
           <StatBattlePanel
-            card={yourCardToShow ?? game.humanTopCard}
-            revealedRound={displayRound}
-            phase={phase}
-            canPick={youAreCaller}
-            disabledReason={roomMode ? 'Waiting for opponent turn in room' : 'Computer is choosing a stat…'}
+            card={view.yourCard}
+            revealedRound={revealed}
+            isRevealed={isRevealed}
+            canPick={youAreCaller && !isRevealed && !view.isLocked && !isCompleted}
+            disabledReason={
+              isRevealed
+                ? 'Click Next Round to continue'
+                : roomMode
+                  ? 'Waiting for opponent turn in room'
+                  : 'Click "Let Computer Call" to reveal this round'
+            }
             pickingStat={pickingStat}
             onPick={key => void pick(key)}
           />
@@ -282,7 +312,7 @@ export default function MatchPage() {
         </div>
       )}
 
-      {isCompleted && (
+      {view.showFinalResult && (
         <MatchResultModal
           youWon={youWonMatch}
           youScore={game.humanCardCount}

@@ -44,6 +44,15 @@ public class RoundResolutionService {
 
 	@Transactional
 	public RoundPickResponseDto pick(UUID gameId,int roundNumber,String idempotencyKey,String requestedStat){
+		return resolveRound(gameId, roundNumber, idempotencyKey, requestedStat, false);
+	}
+
+	@Transactional
+	public RoundPickResponseDto computerTurn(UUID gameId,int roundNumber,String idempotencyKey){
+		return resolveRound(gameId, roundNumber, idempotencyKey, null, true);
+	}
+
+	private RoundPickResponseDto resolveRound(UUID gameId,int roundNumber,String idempotencyKey,String requestedStat,boolean isComputerTurnRequest){
 		Game game=gameRepository.findByIdForUpdate(gameId)
 				.orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Game not found"));
 		var existingByKey=idempotencyKey==null?null:roundRepository.findByGameIdAndIdempotencyKey(gameId,idempotencyKey).orElse(null);
@@ -58,11 +67,19 @@ public class RoundResolutionService {
 		GamePlayer opponent=playerRepository.findByGameIdAndPlayerType(gameId,"COMPUTER")
 				.or(()->playerRepository.findByGameIdAndPlayerType(gameId,"GUEST")).orElseThrow();
 		GamePlayer caller=game.getCurrentTurnPlayer();
+		boolean callerIsHuman=caller.getId().equals(human.getId());
+		// Enforce turn ownership so a human pick can never be silently swapped for a computer stat.
+		if(isComputerTurnRequest && callerIsHuman){
+			throw new ResponseStatusException(HttpStatus.CONFLICT,"It is the player's turn to call");
+		}
+		if(!isComputerTurnRequest && !callerIsHuman){
+			throw new ResponseStatusException(HttpStatus.CONFLICT,"It is the opponent's turn to call");
+		}
 		GameCard callerCard=cardRepository.findTopCard(gameId,caller.getId()).orElse(null);
-		GameCard opponentCard=cardRepository.findTopCard(gameId,caller.getId().equals(human.getId())?opponent.getId():human.getId()).orElse(null);
+		GameCard opponentCard=cardRepository.findTopCard(gameId,callerIsHuman?opponent.getId():human.getId()).orElse(null);
 		if(callerCard==null||opponentCard==null) throw new ResponseStatusException(HttpStatus.CONFLICT,"No active top cards remain");
 		CardDto callerDto=cardMapper.map(callerCard);
-		OdiStat stat=caller.getId().equals(human.getId())?parse(requestedStat):select(game.getDifficulty(),callerDto,game.getGameSeed(),roundNumber);
+		OdiStat stat=callerIsHuman?parse(requestedStat):select(game.getDifficulty(),callerDto,game.getGameSeed(),roundNumber);
 		BigDecimal callerValue=value(stat,callerDto);
 		BigDecimal opponentValue=value(stat,cardMapper.map(opponentCard));
 		StatComparator.Result comparison=StatComparator.compare(stat,callerValue,opponentValue);

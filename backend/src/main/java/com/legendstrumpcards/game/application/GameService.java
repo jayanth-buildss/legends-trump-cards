@@ -35,4 +35,8 @@ public class GameService {
 	public RoundPickResponseDto pick(UUID gameId, int roundNumber, String idempotencyKey, String requestedStat) {
 		return roundResolutionService.pick(gameId, roundNumber, idempotencyKey, requestedStat);
 	}
+
+	public RoundPickResponseDto computerTurn(UUID gameId, int roundNumber, String idempotencyKey) {
+		return roundResolutionService.computerTurn(gameId, roundNumber, idempotencyKey);
+	}
 }

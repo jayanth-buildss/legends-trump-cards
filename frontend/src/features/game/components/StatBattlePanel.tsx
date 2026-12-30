@@ -14,7 +14,7 @@ import {
 type StatBattlePanelProps = {
   card: Card
   revealedRound: Round | null
-  phase: 'idle' | 'colliding' | 'revealing' | 'settled'
+  isRevealed: boolean
   canPick: boolean
   disabledReason?: string
   pickingStat: StatKey | null
@@ -24,15 +24,14 @@ type StatBattlePanelProps = {
 export function StatBattlePanel({
   card,
   revealedRound,
-  phase,
+  isRevealed,
   canPick,
   disabledReason,
   pickingStat,
   onPick,
 }: StatBattlePanelProps) {
   const [hovered, setHovered] = useState<StatKey | null>(null)
-  const isRevealed = phase === 'revealing' || phase === 'settled'
-  const revealedMeta = revealedRound ? getStatMeta(revealedRound.pickedStat) : null
+  const revealedMeta = isRevealed && revealedRound ? getStatMeta(revealedRound.pickedStat) : null
 
   const activeStat = hovered ?? pickingStat
   const activeValue = activeStat ? getCardStatValue(card, activeStat) : null

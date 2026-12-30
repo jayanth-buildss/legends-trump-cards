@@ -29,6 +29,7 @@ export type Round = {
   opponentValue: number | null
   humanCard: Card
   opponentCard: Card
+  callerIsHuman?: boolean
   winnerPlayerId: string | null
   winnerIsHuman?: boolean | null
   tie: boolean
@@ -86,6 +87,7 @@ export type RoomLobby = {
   difficulty: string
   players: RoomPlayer[]
   currentTurnPlayerId: string | null
+  currentTurnIsViewer?: boolean
   callerCardCount: number
   opponentCardCount: number
   tiePotCardCount: number
