@@ -47,6 +47,7 @@ export default function MatchPage() {
     yourName,
     opponentName,
     opponentStatus,
+    syncStatus,
     roomClosed,
     closedReason,
     youAreCaller,
@@ -203,9 +204,13 @@ export default function MatchPage() {
         </div>
       </header>
 
-      {roomMode && opponentStatus !== 'CONNECTED' && (
+      {roomMode && (opponentStatus !== 'CONNECTED' || syncStatus === 'reconnecting') && (
         <div className="disconnect-banner" role="status">
-          {opponentStatus === 'LEFT' ? 'Opponent left. Room closed.' : 'Opponent reconnecting — waiting for connection…'}
+          {opponentStatus === 'LEFT'
+            ? 'Opponent left. Room closed.'
+            : opponentStatus === 'DISCONNECTED'
+              ? 'Opponent reconnecting — waiting for connection…'
+              : 'Reconnecting to live match…'}
         </div>
       )}
 

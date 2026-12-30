@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { computeCallerIsViewer, normalizeRoundForViewer, selectMatchView } from './matchState.ts'
+import { computeCallerIsViewer, normalizeRoundForViewer, selectMatchView, shouldRevealIncomingRound } from './matchState.ts'
 import { formatBannerText, formatStatValue } from '../shared/format/stats.ts'
 import type { Card, GameState, Round } from '../shared/api/types.ts'
 
@@ -105,5 +105,51 @@ test('stat formatting and banner text match ODI display rules', () => {
   assert.equal(
     formatBannerText('HIGHEST_SCORE', 183, 183, true, false, { humanNotOut: true, opponentNotOut: false }),
     'You win highest score 183* vs 183',
+  )
+})
+
+test('shouldRevealIncomingRound triggers opponent reveal in playing phase and skips initial reload', () => {
+  // Initial load / refresh never replays old round
+  assert.equal(
+    shouldRevealIncomingRound({
+      initialized: false,
+      inFlight: false,
+      phase: 'playing',
+      lastSeenRoundNumber: 0,
+      incomingRound: round1,
+    }),
+    false,
+  )
+  // Waiting player receives opponent's new round while in playing phase -> reveal immediately
+  assert.equal(
+    shouldRevealIncomingRound({
+      initialized: true,
+      inFlight: false,
+      phase: 'playing',
+      lastSeenRoundNumber: 0,
+      incomingRound: round1,
+    }),
+    true,
+  )
+  // Already seen round or currently holding a reveal screen -> do not re-trigger / hijack
+  assert.equal(
+    shouldRevealIncomingRound({
+      initialized: true,
+      inFlight: false,
+      phase: 'playing',
+      lastSeenRoundNumber: 1,
+      incomingRound: round1,
+    }),
+    false,
+  )
+  assert.equal(
+    shouldRevealIncomingRound({
+      initialized: true,
+      inFlight: false,
+      phase: 'revealed',
+      lastSeenRoundNumber: 0,
+      incomingRound: round1,
+    }),
+    false,
   )
 })

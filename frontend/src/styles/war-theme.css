@@ -1,77 +1,95 @@
-/* Legends Trump Cards — Dark Fantasy Battlefield overlay.
-   Import AFTER App.css and match.css. Original CSS/SVG-style effects only. */
+/* Legends Trump Cards — Dark Fantasy Battlefield Overlay V2.
+   Imported AFTER App.css and match.css. Uses /assets/battlefield-bg.webp + CSS effects. */
 :root{--war-gold:#d4a437;--war-gold2:#ffe9a8;--war-red:#dc2626;--war-blue:#2563eb;--war-ink:#050914}
 html,body{background:var(--war-ink)!important}
-html body .app-frame{background:transparent!important}
 body{position:relative;overflow-x:hidden;color:#f8ead0}
-body::before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background:
- radial-gradient(ellipse at 50% -10%,rgba(220,38,38,.34),transparent 48%),
- radial-gradient(ellipse at 50% 112%,rgba(37,99,235,.38),transparent 52%),
- radial-gradient(circle at 12% 22%,rgba(249,115,22,.18),transparent 18%),
- radial-gradient(circle at 88% 78%,rgba(249,115,22,.14),transparent 20%),
- repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 11px),
- repeating-linear-gradient(24deg,rgba(0,0,0,.34) 0 3px,transparent 3px 17px),
- linear-gradient(180deg,#1a0508 0%,#090914 48%,#04142e 100%)}
-body::after{content:"";position:fixed;inset:-20% 0;z-index:-2;pointer-events:none;opacity:.75;background-image:
+html body{background:#050914 url('/assets/battlefield-bg.webp') center/cover fixed no-repeat!important}
+html body .app-frame,html body .app-content,html body #root{background:transparent!important}
+html body .app-frame{position:relative}
+html body .app-frame::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.46) 55%,rgba(0,0,0,.62))}
+html body .app-frame>*{position:relative;z-index:1}
+body::after{content:"";position:fixed;inset:-20% 0;z-index:0;pointer-events:none;opacity:.62;background-image:
  radial-gradient(circle,#ffb347 0 1.5px,transparent 2px),radial-gradient(circle,#ff7847 0 1px,transparent 2px),radial-gradient(circle,#ffe9a8 0 1px,transparent 2px);
  background-size:173px 211px,127px 167px,229px 281px;background-position:20px 80px,90px 30px,140px 160px;animation:warEmbers 13s linear infinite}
 @keyframes warEmbers{to{transform:translateY(-180px)}}
-@keyframes warFlicker{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+@keyframes warFlicker{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 @keyframes warPulse{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.0),0 0 24px rgba(249,115,22,.35)}50%{box-shadow:0 0 0 5px rgba(249,115,22,.08),0 0 44px rgba(249,115,22,.62)}}
-html body .topbar{background:linear-gradient(180deg,rgba(3,6,16,.97),rgba(10,10,24,.92))!important;border-bottom:1px solid rgba(212,164,55,.65)!important;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+
+/* Header & global war chrome */
+html body .topbar{background:linear-gradient(180deg,rgba(3,6,16,.94),rgba(10,10,24,.88))!important;border-bottom:1px solid rgba(212,164,55,.68)!important;box-shadow:0 10px 34px rgba(0,0,0,.58);backdrop-filter:blur(8px)}
 html body .brand-mark{border:1px solid var(--war-gold)!important;background:radial-gradient(circle at 50% 35%,#24365f,#071426 68%)!important;color:var(--war-gold2)!important;box-shadow:0 0 18px rgba(212,164,55,.35)}
 html body .brand-text,html body .home-title{color:#fff3d6!important;text-shadow:0 3px 0 #3a2405,0 0 28px rgba(212,164,55,.28)}
 html body .nav-tab.is-active,html body .nav-tab.active,html body .nav-tab-btn.is-active,html body .nav-tab-btn.active{color:var(--war-gold2)!important;border-color:var(--war-gold)!important}
 html body .page-container{position:relative}
+html body .home-hero{text-shadow:0 4px 24px rgba(0,0,0,.88)}
+html body .hero-fan{filter:drop-shadow(0 28px 44px rgba(0,0,0,.78)) drop-shadow(0 0 28px rgba(249,115,22,.32))}
+
+/* Translucent stone/gold panels so V2 battlefield shows through */
 html body .surface-card,html body .lobby-card,html body .setup-section,html body .summary-panel,html body .howto-strip,html body .collection-filter-bar,html body .modal-card{
- background:linear-gradient(160deg,rgba(24,22,38,.94),rgba(7,12,28,.96))!important;border:1px solid rgba(212,164,55,.52)!important;
- box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,233,168,.14),0 18px 44px rgba(0,0,0,.48)!important;border-radius:14px!important}
-html body .btn,html body .hero-cta-card,html body .quick-tile{border:1px solid rgba(212,164,55,.72)!important;box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.22)!important}
+ background:linear-gradient(160deg,rgba(16,18,32,.86),rgba(6,10,24,.9))!important;border:1px solid rgba(212,164,55,.58)!important;
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,233,168,.16),0 18px 44px rgba(0,0,0,.55)!important;border-radius:14px!important;backdrop-filter:blur(6px)}
+html body .btn,html body .hero-cta-card,html body .quick-tile{border:1px solid rgba(212,164,55,.72)!important;box-shadow:0 10px 26px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.22)!important}
 html body .btn-teal,html body .is-teal{background:linear-gradient(180deg,#ffe9a8,#d4a437 55%,#8a5a16)!important;color:#1c1202!important}
 html body .btn-navy,html body .is-navy{background:linear-gradient(180deg,#173763,#071426)!important;color:#fff3d6!important}
-html body .btn:hover,html body .hero-cta-card:hover,html body .quick-tile:hover{transform:translateY(-2px);filter:brightness(1.08)}
+html body .btn:hover:not(:disabled),html body .hero-cta-card:hover,html body .quick-tile:hover{transform:translateY(-2px);filter:brightness(1.08)}
+
+/* Ornate gold cards (no double border on 3D flip faces) */
 html body .fan-card,html body .tc-frame,html body .col-card-inner{
  background:linear-gradient(165deg,#1d2b52,#071426 58%,#12081c)!important;border:2px solid var(--war-gold)!important;
- box-shadow:inset 0 0 0 3px #0a0f22,inset 0 0 34px rgba(37,99,235,.28),0 20px 44px rgba(0,0,0,.62),0 0 24px rgba(212,164,55,.22)!important}
+ box-shadow:inset 0 0 0 3px #0a0f22,inset 0 0 34px rgba(37,99,235,.28),0 20px 44px rgba(0,0,0,.66),0 0 24px rgba(212,164,55,.22)!important}
 html body .tc-frame{position:relative}
 html body .fan-card::before,html body .tc-frame::before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,233,168,.42);border-radius:inherit;pointer-events:none;z-index:2}
 html body .fan-card-emblem,html body .tc-crest,html body .col-crest{background:radial-gradient(circle,#35528c,#071426 70%)!important;border:2px solid var(--war-gold)!important;color:var(--war-gold2)!important;box-shadow:0 0 24px rgba(212,164,55,.38)}
-html body .tc-ratings,html body .tc-minibar{display:none!important} /* sub-ratings removed */
-html body .tc-era-badge,html body .col-era-pill{display:none!important} /* eras removed */
-/* Match battlefield */
-html body .arena-shell,html body .bf-board{position:relative;isolation:isolate;overflow:hidden;border:1.5px solid rgba(212,164,55,.68)!important;border-radius:18px!important;
- box-shadow:inset 0 0 90px rgba(0,0,0,.72),0 24px 60px rgba(0,0,0,.58),0 0 28px rgba(212,164,55,.16)!important}
-html body .arena-shell{
- background:linear-gradient(180deg,rgba(69,10,10,.94) 0%,rgba(30,8,16,.96) 42%,#160a12 50%,rgba(4,20,46,.97) 58%,rgba(7,33,72,.97) 100%)!important}
+html body .tc-ratings,html body .tc-minibar{display:none!important}
+html body .tc-era-badge,html body .col-era-pill{display:none!important}
+
+/* Match battlefield using V2 painted arena + subtle zone tints */
+html body .arena-shell,html body .bf-board{position:relative;isolation:isolate;overflow:hidden;border:1.5px solid rgba(212,164,55,.72)!important;border-radius:18px!important;
+ background:url('/assets/battlefield-bg.webp') center/cover no-repeat!important;
+ box-shadow:inset 0 0 70px rgba(0,0,0,.62),0 24px 60px rgba(0,0,0,.65),0 0 28px rgba(212,164,55,.2)!important}
+html body .bf-zone-opp{background:linear-gradient(180deg,rgba(69,10,10,.36) 0%,rgba(28,8,12,.14) 72%,rgba(12,6,10,.06) 100%)!important}
+html body .bf-zone-you{background:linear-gradient(180deg,rgba(6,16,34,.08) 0%,rgba(6,24,54,.2) 40%,rgba(4,20,46,.42) 100%)!important}
+html body .bf-seam{background:linear-gradient(180deg,rgba(24,8,6,.24),rgba(5,9,20,.5) 50%,rgba(6,18,38,.24))!important}
+html body .bf-stone-noise{opacity:.1!important}
+html body .bf-claw-marks{opacity:.35!important}
 html body .bf-lava-fissure{animation:warFlicker 1.6s ease-in-out infinite}
 html body .arena-shell::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:
- radial-gradient(ellipse at 50% 50%,rgba(249,115,22,.42),transparent 34%),
- repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 2px,transparent 2px 13px),
- repeating-linear-gradient(22deg,rgba(0,0,0,.42) 0 4px,transparent 4px 19px),
- linear-gradient(90deg,rgba(0,0,0,.62),transparent 18%,transparent 82%,rgba(0,0,0,.62))}
+ linear-gradient(180deg,rgba(69,10,10,.28),transparent 42%,rgba(4,20,46,.34)),
+ radial-gradient(ellipse at 50% 50%,rgba(249,115,22,.34),transparent 36%)}
 html body .arena-shell::after{content:"";position:absolute;left:-4%;right:-4%;top:49.2%;height:14px;z-index:1;pointer-events:none;
  background:linear-gradient(90deg,transparent,#7c2d12 12%,#f97316 38%,#fde68a 50%,#f97316 62%,#7c2d12 88%,transparent);
  filter:blur(1px) drop-shadow(0 0 16px rgba(249,115,22,.9));animation:warFlicker 1.6s ease-in-out infinite}
 html body .arena-shell>*{position:relative;z-index:2}
+
 html body .arena-vs-badge,html body .lobby-vs,html body .bf-vs-medallion{border-radius:50%!important;display:grid!important;place-items:center!important;
  background:radial-gradient(circle,#3b2a08,#0b0f22 68%)!important;border:2.5px solid var(--war-gold)!important;color:var(--war-gold2)!important;
- font-weight:900!important;box-shadow:0 0 0 4px rgba(0,0,0,.45),0 0 32px rgba(249,115,22,.55)!important;animation:warPulse 2.2s ease-in-out infinite}
+ font-weight:900!important;box-shadow:0 0 0 4px rgba(0,0,0,.45),0 0 32px rgba(249,115,22,.58)!important;animation:warPulse 2.2s ease-in-out infinite}
 html body .arena-vs-badge,html body .lobby-vs{width:74px!important;height:74px!important}
-html body .arena-kpi-bar,html body .bf-topbar,html body .bf-history-panel,html body .battle-panel{background:rgba(3,6,16,.8)!important;border:1px solid rgba(212,164,55,.52)!important;backdrop-filter:blur(8px)}
-html body .stat-battle-grid button,html body .battle-panel button{border:1px solid rgba(212,164,55,.58)!important;background:linear-gradient(180deg,rgba(24,32,58,.96),rgba(5,10,24,.96))!important;color:#fff3d6!important}
-html body .stat-battle-grid button:hover:not(:disabled),html body .battle-panel button:hover:not(:disabled){border-color:var(--war-gold2)!important;box-shadow:0 0 22px rgba(249,115,22,.38);transform:translateY(-1px)}
+
+html body .arena-kpi-bar,html body .bf-topbar,html body .bf-history-panel,html body .battle-panel{
+ background:rgba(4,7,18,.8)!important;border:1px solid rgba(212,164,55,.55)!important;backdrop-filter:blur(8px)}
+html body .stat-battle-grid button,html body .battle-panel button{
+ border:1px solid rgba(212,164,55,.6)!important;background:linear-gradient(180deg,rgba(18,26,48,.92),rgba(5,10,24,.94))!important;color:#fff3d6!important}
+html body .stat-battle-grid button:hover:not(:disabled),html body .battle-panel button:hover:not(:disabled){
+ border-color:var(--war-gold2)!important;box-shadow:0 0 22px rgba(249,115,22,.42);transform:translateY(-1px)}
 html body .stat-battle-grid button.is-win{border-color:#22c55e!important;background:linear-gradient(180deg,rgba(22,101,52,.94),rgba(10,46,24,.96))!important}
 html body .stat-battle-grid button.is-loss{border-color:#ef4444!important;background:linear-gradient(180deg,rgba(127,29,29,.92),rgba(58,10,16,.96))!important}
 html body .stat-battle-grid button.is-tie{border-color:#f59e0b!important;background:linear-gradient(180deg,rgba(146,64,14,.92),rgba(69,26,3,.96))!important}
+
 html body .winner-banner.tone-win{background:linear-gradient(90deg,rgba(20,83,45,.95),rgba(212,164,55,.95),rgba(20,83,45,.95))!important;color:#071426!important;border:1px solid var(--war-gold2)!important;box-shadow:0 0 34px rgba(212,164,55,.48)}
 html body .winner-banner.tone-loss{background:linear-gradient(90deg,rgba(127,29,29,.92),rgba(185,28,28,.88),rgba(127,29,29,.92))!important;color:#fee2e2!important;border:1px solid #f87171!important}
 html body .winner-banner.tone-tie{background:linear-gradient(90deg,rgba(120,53,15,.92),rgba(217,119,6,.9),rgba(120,53,15,.92))!important;color:#fef3c7!important;border:1px solid #fde047!important}
-html body .winner-banner.tone-idle{background:rgba(3,6,16,.82)!important;color:#fff3d6!important;border:1px solid rgba(212,164,55,.55)!important}
+html body .winner-banner.tone-idle{background:rgba(4,7,18,.84)!important;color:#fff3d6!important;border:1px solid rgba(212,164,55,.58)!important}
 html body .history-card{border-left:3px solid var(--war-gold)!important;background:rgba(3,6,16,.72)!important}
-/* Fit match at 100% zoom — preserve match.css short-viewport scaling & Battle History */
+
 @media(min-width:900px){
  html body .arena-shell{height:calc(100dvh - 92px)!important;min-height:0!important}
  html body .arena-duel{min-height:0!important}
 }
-@media(max-width:899px){html body .arena-shell,html body .bf-board{border-radius:12px!important}html body .arena-vs-badge{width:56px!important;height:56px!important}}
-@media(prefers-reduced-motion:reduce){body::after,html body .arena-shell::after,html body .arena-vs-badge,html body .bf-lava-fissure,html body .bf-vs-medallion{animation:none!important}}
+@media(max-width:899px){
+ html body .arena-shell,html body .bf-board{border-radius:12px!important}
+ html body .arena-vs-badge{width:56px!important;height:56px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body::after,html body .arena-shell::after,html body .arena-vs-badge,html body .bf-lava-fissure,html body .bf-vs-medallion{animation:none!important}
+}

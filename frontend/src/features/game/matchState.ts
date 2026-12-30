@@ -67,3 +67,19 @@ export function computeCallerIsViewer(params: {
   }
   return params.game.callerIsViewer === true
 }
+
+/**
+ * Determines whether an incoming polled/SSE snapshot contains a newly resolved
+ * round that the waiting player has not seen yet (e.g. opponent just picked).
+ * Never triggers on initial page load/reload so state stays exact without replaying.
+ */
+export function shouldRevealIncomingRound(params: {
+  initialized: boolean
+  inFlight: boolean
+  phase: MatchPhase
+  lastSeenRoundNumber: number
+  incomingRound: Round | null | undefined
+}): boolean {
+  if (!params.initialized || params.inFlight || params.phase !== 'playing' || !params.incomingRound) return false
+  return params.incomingRound.roundNumber > params.lastSeenRoundNumber
+}

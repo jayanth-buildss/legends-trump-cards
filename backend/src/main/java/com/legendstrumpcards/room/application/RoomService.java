@@ -344,9 +344,14 @@ public class RoomService {
 	public void publishEvent(String roomCode, String eventName) {
 		try {
 			Room room = requireRoom(roomCode);
-			for (RoomPlayer p : roomPlayerRepository.findByRoomIdOrderByJoinedAtAsc(room.getId())) {
-				sseRegistry.publishEvent(roomCode, eventName, lobby(room, p));
-			}
+			java.util.Map<String, Object> signal = new java.util.LinkedHashMap<>();
+			signal.put("event", eventName);
+			signal.put("roomCode", roomCode);
+			signal.put("status", room.getStatus());
+			signal.put("gameId", room.getGame() == null ? null : room.getGame().getId().toString());
+			signal.put("roundCount", room.getGame() == null ? 0 : room.getGame().getRoundCount());
+			signal.put("updatedAt", room.getUpdatedAt() == null ? null : room.getUpdatedAt().toString());
+			sseRegistry.publishEvent(roomCode, eventName, signal);
 		} catch (RuntimeException ignored) {
 		}
 	}
