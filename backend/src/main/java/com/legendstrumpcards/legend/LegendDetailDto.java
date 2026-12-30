@@ -28,10 +28,6 @@ public record LegendDetailDto(
 			BigDecimal bowlingAverage,
 			BigDecimal economy,
 			Integer catches,
-			Integer battingRating,
-			Integer bowlingRating,
-			Integer fieldingRating,
-			Integer experienceRating,
 			Integer overallRating) {
 
 		public static StatsDto from(LegendStats stats) {
@@ -47,10 +43,6 @@ public record LegendDetailDto(
 					stats.getBowlingAverage(),
 					stats.getEconomy(),
 					stats.getCatches(),
-					stats.getBattingRating(),
-					stats.getBowlingRating(),
-					stats.getFieldingRating(),
-					stats.getExperienceRating(),
 					stats.getOverallRating());
 		}
 	}

@@ -80,14 +80,13 @@ class GameControllerIntegrationTest {
 					INSERT INTO legend_stats (
 						legend_id, matches, runs, batting_average, strike_rate,
 						hundreds, highest_score, wickets, bowling_average, economy,
-						catches, batting_rating, bowling_rating, fielding_rating,
-						experience_rating, overall_rating
-					) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+						catches, overall_rating
+					) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 					""",
 					legendId,
 					i * 10, i * 100, i * 5.0, i * 10.0,
 					i, i * 20, i, i * 2.0, i * 0.5,
-					i, i, i, i, i, i);
+					i, i);
 			jdbcTemplate.update(
 					"INSERT INTO deck_cards (deck_id, legend_id) VALUES (?, ?)",
 					deckId, legendId);
@@ -146,8 +145,7 @@ class GameControllerIntegrationTest {
 		jdbcTemplate.update("""
 				UPDATE legend_stats SET matches = 100, runs = 100, batting_average = 100,
 				strike_rate = 100, hundreds = 100, highest_score = 100, wickets = 100,
-				bowling_average = 100, economy = 100, catches = 100, batting_rating = 100,
-				bowling_rating = 100, fielding_rating = 100, experience_rating = 100, overall_rating = 100
+				bowling_average = 100, economy = 100, catches = 100, overall_rating = 100
 				""");
 		entityManager.clear();
 		mockMvc.perform(post("/api/games")

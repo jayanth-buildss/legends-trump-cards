@@ -111,8 +111,8 @@ public class SeedImportService {
 	private void upsert(SeedRow r) {
 		LegendEra era = LegendEra.fromValue(r.era());
 		boolean verified = r.csvVerified() && validator.isComplete(r);
-		StatRegistry.RatingSet ratings = StatRegistry.ratings(r);
-		Rarity rarity = Rarity.valueOf(StatRegistry.rarity(ratings.overall()));
+		int overall = StatRegistry.overallRating(r);
+		Rarity rarity = Rarity.valueOf(StatRegistry.rarity(overall));
 
 		Legend legend = legendRepository.findByExternalId(r.externalId()).orElse(null);
 		if (legend == null) {
@@ -132,20 +132,16 @@ public class SeedImportService {
 
 		LegendStats stats = statsRepository.findById(savedLegend.getId()).orElseGet(() -> new LegendStats(
 				savedLegend, r.matches(), r.runs(), r.battingAverage(), r.strikeRate(), r.hundreds(),
-				r.highestScore(), r.wickets(), r.bowlingAverage(), r.economy(), r.catches(),
-				ratings.batting(), ratings.bowling(), ratings.fielding(), ratings.experience(), ratings.overall()));
+				r.highestScore(), r.wickets(), r.bowlingAverage(), r.economy(), r.catches(), overall));
 		stats.setMatches(r.matches()); stats.setRuns(r.runs()); stats.setBattingAverage(r.battingAverage());
 		stats.setStrikeRate(r.strikeRate()); stats.setHundreds(r.hundreds()); stats.setHighestScore(r.highestScore());
 		stats.setHighestScoreNotOut(r.highestScoreNotOut());
 		stats.setWickets(r.wickets()); stats.setBowlingAverage(r.bowlingAverage()); stats.setEconomy(r.economy());
 		stats.setCatches(r.catches());
-		stats.setBattingRating(ratings.batting()); stats.setBowlingRating(ratings.bowling());
-		stats.setFieldingRating(ratings.fielding()); stats.setExperienceRating(ratings.experience());
-		stats.setOverallRating(ratings.overall());
+		stats.setOverallRating(overall);
 		stats.setFormulaVersion(StatRegistry.FORMULA_VERSION);
 		statsRepository.save(stats);
-		ratingsRepository.save(new LegendRatings(savedLegend, EDITION, StatRegistry.FORMULA_VERSION,
-				ratings.batting(), ratings.bowling(), ratings.fielding(), ratings.experience(), ratings.overall()));
+		ratingsRepository.save(new LegendRatings(savedLegend, EDITION, StatRegistry.FORMULA_VERSION, overall));
 	}
 
 	private void seedDecks(List<SeedRow> all) {

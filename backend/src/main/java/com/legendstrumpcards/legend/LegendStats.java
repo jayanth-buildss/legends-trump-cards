@@ -56,18 +56,6 @@ public class LegendStats {
 	@Column
 	private Integer catches;
 
-	@Column(name = "batting_rating", nullable = false)
-	private Integer battingRating;
-
-	@Column(name = "bowling_rating", nullable = false)
-	private Integer bowlingRating;
-
-	@Column(name = "fielding_rating", nullable = false)
-	private Integer fieldingRating;
-
-	@Column(name = "experience_rating", nullable = false)
-	private Integer experienceRating;
-
 	@Column(name = "overall_rating", nullable = false)
 	private Integer overallRating;
 
@@ -79,8 +67,7 @@ public class LegendStats {
 
 	public LegendStats(Legend legend, Integer matches, Integer runs, BigDecimal battingAverage,
 			BigDecimal strikeRate, Integer hundreds, Integer highestScore, Integer wickets,
-			BigDecimal bowlingAverage, BigDecimal economy, Integer catches, Integer battingRating,
-			Integer bowlingRating, Integer fieldingRating, Integer experienceRating, Integer overallRating) {
+			BigDecimal bowlingAverage, BigDecimal economy, Integer catches, Integer overallRating) {
 		this.legend = legend;
 		this.matches = matches;
 		this.runs = runs;
@@ -92,10 +79,6 @@ public class LegendStats {
 		this.bowlingAverage = bowlingAverage;
 		this.economy = economy;
 		this.catches = catches;
-		this.battingRating = battingRating;
-		this.bowlingRating = bowlingRating;
-		this.fieldingRating = fieldingRating;
-		this.experienceRating = experienceRating;
 		this.overallRating = overallRating;
 	}
 
@@ -110,10 +93,6 @@ public class LegendStats {
 	public BigDecimal getBowlingAverage() { return bowlingAverage; }
 	public BigDecimal getEconomy() { return economy; }
 	public Integer getCatches() { return catches; }
-	public Integer getBattingRating() { return battingRating; }
-	public Integer getBowlingRating() { return bowlingRating; }
-	public Integer getFieldingRating() { return fieldingRating; }
-	public Integer getExperienceRating() { return experienceRating; }
 	public Integer getOverallRating() { return overallRating; }
 	public String getFormulaVersion() { return formulaVersion; }
 	public void setFormulaVersion(String formulaVersion) { this.formulaVersion = formulaVersion; }
@@ -128,9 +107,5 @@ public class LegendStats {
 	public void setBowlingAverage(BigDecimal bowlingAverage) { this.bowlingAverage = bowlingAverage; }
 	public void setEconomy(BigDecimal economy) { this.economy = economy; }
 	public void setCatches(Integer catches) { this.catches = catches; }
-	public void setBattingRating(Integer battingRating) { this.battingRating = battingRating; }
-	public void setBowlingRating(Integer bowlingRating) { this.bowlingRating = bowlingRating; }
-	public void setFieldingRating(Integer fieldingRating) { this.fieldingRating = fieldingRating; }
-	public void setExperienceRating(Integer experienceRating) { this.experienceRating = experienceRating; }
 	public void setOverallRating(Integer overallRating) { this.overallRating = overallRating; }
 }

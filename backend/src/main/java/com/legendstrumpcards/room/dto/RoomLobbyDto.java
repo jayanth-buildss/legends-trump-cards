@@ -23,4 +23,6 @@ public record RoomLobbyDto(
 		int tiePotCardCount,
 		CardDto callerTopCard,
 		RoundDto lastRound,
-		Instant updatedAt) {}
+		Instant updatedAt,
+		String closedReason,
+		String closedByRole) {}

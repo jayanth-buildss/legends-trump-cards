@@ -35,10 +35,6 @@ type LegendDetail = Legend & {
     bowlingAverage: number | null
     economy: number | null
     catches: number | null
-    battingRating: number | null
-    bowlingRating: number | null
-    fieldingRating: number | null
-    experienceRating: number | null
     overallRating: number | null
   } | null
 }
@@ -232,6 +228,12 @@ export default function CollectionPage() {
 
             {selected?.stats && (
               <>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 12, background: 'var(--surface-muted)', border: '1px solid var(--border)' }}>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Rating</span>
+                  <strong style={{ fontSize: 24, fontWeight: 900, color: 'var(--navy-950)', fontVariantNumeric: 'tabular-nums' }}>
+                    {selected.stats.overallRating ?? '—'}
+                  </strong>
+                </div>
                 <div className="detail-stat-grid">
                   {ODI_STATS.map(stat => {
                     const raw = selected.stats?.[stat.key]
@@ -246,23 +248,6 @@ export default function CollectionPage() {
                       </div>
                     )
                   })}
-                </div>
-                <div className="tc-ratings" aria-label="Rating breakdown" style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--surface-muted)', border: '1px solid var(--border)' }}>
-                  {[
-                    { label: 'Batting', value: selected.stats.battingRating },
-                    { label: 'Bowling', value: selected.stats.bowlingRating },
-                    { label: 'Fielding', value: selected.stats.fieldingRating },
-                    { label: 'Experience', value: selected.stats.experienceRating },
-                    { label: 'Overall', value: selected.stats.overallRating },
-                  ].map(row => (
-                    <div key={row.label} style={{ display: 'grid', gridTemplateColumns: '74px 1fr 28px', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700 }}>
-                      <span style={{ color: 'var(--text-muted)' }}>{row.label}</span>
-                      <div style={{ height: 7, borderRadius: 999, background: '#dbe6ef', overflow: 'hidden' }}>
-                        <div style={{ width: `${Math.max(0, Math.min(100, row.value ?? 0))}%`, height: '100%', background: row.label === 'Overall' ? 'var(--navy-900)' : 'var(--teal-500)', borderRadius: 999 }} />
-                      </div>
-                      <strong style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{row.value ?? '—'}</strong>
-                    </div>
-                  ))}
                 </div>
               </>
             )}

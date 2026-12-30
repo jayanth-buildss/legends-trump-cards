@@ -72,10 +72,6 @@ class LegendControllerIntegrationTest {
 				null,
 				null,
 				50,
-				90,
-				20,
-				85,
-				95,
 				88));
 
 		legendRepository.save(new Legend(

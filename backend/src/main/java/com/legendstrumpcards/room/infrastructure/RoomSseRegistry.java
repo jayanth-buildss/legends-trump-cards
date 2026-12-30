@@ -21,11 +21,15 @@ public class RoomSseRegistry {
 	}
 
 	public void publish(String roomCode, Object payload) {
+		publishEvent(roomCode, "room_update", payload);
+	}
+
+	public void publishEvent(String roomCode, String eventName, Object payload) {
 		CopyOnWriteArrayList<SseEmitter> list = emitters.get(roomCode);
 		if (list == null) return;
 		for (SseEmitter emitter : list) {
 			try {
-				emitter.send(payload);
+				emitter.send(SseEmitter.event().name(eventName).data(payload));
 			} catch (IOException | IllegalStateException exception) {
 				remove(roomCode, emitter);
 			}

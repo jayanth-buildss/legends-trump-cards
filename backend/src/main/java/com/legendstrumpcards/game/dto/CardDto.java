@@ -20,9 +20,5 @@ public record CardDto(
 		BigDecimal bowlingAverage,
 		BigDecimal economy,
 		Integer catches,
-		Integer battingRating,
-		Integer bowlingRating,
-		Integer fieldingRating,
-		Integer experienceRating,
 		Integer overallRating) {
 }

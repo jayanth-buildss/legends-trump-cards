@@ -4,7 +4,9 @@ import type { Card, GameState, Round } from '../../shared/api/types'
 import { ODI_STATS, type StatKey } from '../../shared/format/stats'
 import {
   fetchMatchState,
+  leaveRoomApi,
   requestRoomRematch,
+  sendRoomHeartbeat,
   submitComputerTurn,
   submitRoundPick,
 } from '../api/matchApi'
@@ -19,7 +21,9 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
   const [game, setGame] = useState<GameState | null>(null)
   const [yourName, setYourName] = useState('You')
   const [opponentName, setOpponentName] = useState('Opponent')
-  const [opponentConnected, setOpponentConnected] = useState(true)
+  const [opponentStatus, setOpponentStatus] = useState<'CONNECTED' | 'DISCONNECTED' | 'LEFT'>('CONNECTED')
+  const [roomClosed, setRoomClosed] = useState(false)
+  const [closedReason, setClosedReason] = useState<string | null>(null)
   const [youAreCaller, setYouAreCaller] = useState(false)
   const [youWonMatch, setYouWonMatch] = useState<boolean | null>(null)
 
@@ -31,6 +35,7 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
   const [history, setHistory] = useState<Round[]>([])
   const [streak, setStreak] = useState(0)
   const [rematchBusy, setRematchBusy] = useState(false)
+  const [leavingBusy, setLeavingBusy] = useState(false)
 
   const inFlightRef = useRef(false)
   const viewerIsGuestRef = useRef(false)
@@ -65,7 +70,9 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
       setGame(normalized.game)
       setYourName(normalized.yourName)
       setOpponentName(normalized.opponentName)
-      setOpponentConnected(normalized.opponentConnected)
+      setOpponentStatus(normalized.opponentStatus)
+      setRoomClosed(normalized.roomClosed)
+      setClosedReason(normalized.closedReason)
       setYouAreCaller(normalized.youAreCaller)
       setYouWonMatch(normalized.youWonMatch)
 
@@ -89,16 +96,50 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     return () => { active = false }
   }, [load])
 
-  // Poll friend rooms when playing and not mid-pick
+  // Poll & heartbeat friend rooms when active and not mid-pick
   useEffect(() => {
-    if (!roomMode || !game || game.status === 'COMPLETED') return
-    const interval = window.setInterval(() => {
+    if (!roomMode || !game || game.status === 'COMPLETED' || roomClosed) return
+    const poll = window.setInterval(() => {
       if (!inFlightRef.current && phaseRef.current === 'playing') {
         void load(true)
       }
     }, 2500)
-    return () => window.clearInterval(interval)
-  }, [game, load, roomMode])
+    const heartbeat = window.setInterval(() => {
+      void sendRoomHeartbeat(roomCode).catch(() => {})
+    }, 12000)
+    return () => {
+      window.clearInterval(poll)
+      window.clearInterval(heartbeat)
+    }
+  }, [game, load, roomClosed, roomCode, roomMode])
+
+  // Browser close/refresh warning while in active friend room match
+  useEffect(() => {
+    if (!roomMode || !game || game.status === 'COMPLETED' || roomClosed) return
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [game, roomClosed, roomMode])
+
+  const leaveMatchRoom = useCallback(async () => {
+    if (!roomMode) {
+      navigate('/')
+      return
+    }
+    setLeavingBusy(true)
+    try {
+      await leaveRoomApi(roomCode)
+    } catch {
+      // Room may already be closed.
+    } finally {
+      sessionStorage.removeItem(`room-token:${roomCode}`)
+      setLeavingBusy(false)
+      navigate('/')
+    }
+  }, [navigate, roomCode, roomMode])
 
   const applyResolvedRound = useCallback((result: { game: GameState; round: Round }, viewerIsGuest: boolean) => {
     const normalizedRound = normalizeRoundForViewer(result.round, viewerIsGuest)
@@ -278,7 +319,9 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     roomMode,
     yourName,
     opponentName,
-    opponentConnected,
+    opponentStatus,
+    roomClosed,
+    closedReason,
     youAreCaller,
     youWonMatch,
     loading,
@@ -288,6 +331,7 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     history,
     streak,
     rematchBusy,
+    leavingBusy,
     bestCard,
     biggestWin,
     load,
@@ -295,5 +339,6 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     triggerComputerTurn,
     nextRound,
     rematch,
+    leaveMatchRoom,
   }
 }

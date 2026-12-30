@@ -5,8 +5,8 @@ import java.sql.SQLException;
 
 import org.springframework.stereotype.Component;
 
-import com.legendstrumpcards.game.dto.CardDto;
 import com.legendstrumpcards.game.domain.GameCard;
+import com.legendstrumpcards.game.dto.CardDto;
 import com.legendstrumpcards.legend.Legend;
 import com.legendstrumpcards.legend.LegendStats;
 
@@ -25,8 +25,6 @@ public class CardMapper {
 				stats == null ? null : stats.isHighestScoreNotOut(),
 				stats == null ? null : stats.getWickets(), stats == null ? null : stats.getBowlingAverage(),
 				stats == null ? null : stats.getEconomy(), stats == null ? null : stats.getCatches(),
-				stats == null ? null : stats.getBattingRating(), stats == null ? null : stats.getBowlingRating(),
-				stats == null ? null : stats.getFieldingRating(), stats == null ? null : stats.getExperienceRating(),
 				stats == null ? null : stats.getOverallRating());
 	}
 
@@ -49,10 +47,6 @@ public class CardMapper {
 				rs.getBigDecimal("bowling_average"),
 				rs.getBigDecimal("economy"),
 				rs.getInt("catches"),
-				getNullableInt(rs, "batting_rating"),
-				getNullableInt(rs, "bowling_rating"),
-				getNullableInt(rs, "fielding_rating"),
-				getNullableInt(rs, "experience_rating"),
 				getNullableInt(rs, "overall_rating"));
 	}
 

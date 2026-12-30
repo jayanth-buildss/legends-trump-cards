@@ -16,10 +16,6 @@ export type Card = {
   bowlingAverage: number | null
   economy: number | null
   catches: number | null
-  battingRating: number | null
-  bowlingRating: number | null
-  fieldingRating: number | null
-  experienceRating: number | null
   overallRating: number | null
 }
 
@@ -76,14 +72,14 @@ export type RoomPlayer = {
   displayName: string
   role: 'HOST' | 'GUEST'
   ready: boolean
-  connectionStatus: 'CONNECTED' | 'DISCONNECTED'
+  connectionStatus: 'CONNECTED' | 'DISCONNECTED' | 'LEFT'
   currentPlayer?: boolean
   isCaller?: boolean
 }
 
 export type RoomLobby = {
   roomCode: string
-  status: 'WAITING' | 'READY' | 'PLAYING' | 'COMPLETED' | 'REMATCH'
+  status: 'WAITING' | 'READY' | 'PLAYING' | 'COMPLETED' | 'REMATCH' | 'CLOSED' | 'ABANDONED' | 'EXPIRED'
   gameId: string | null
   cardsEach: number
   deckCode: string
@@ -98,4 +94,6 @@ export type RoomLobby = {
   callerTopCard: Card | null
   lastRound: Round | null
   updatedAt: string
+  closedReason?: string | null
+  closedByRole?: string | null
 }
