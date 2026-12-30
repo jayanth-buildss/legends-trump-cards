@@ -31,26 +31,27 @@ export default function MatchPage() {
     history,
     streak,
     rematchBusy,
-    shareNotice,
     bestCard,
     biggestWin,
     load,
     pick,
     rematch,
-    shareResult,
   } = useMatchController(gameId, roomCode)
 
   if (loading) {
     return (
-      <main className="arena-shell">
-        <header className="arena-header">
-          <button type="button" className="arena-back" aria-label="Back to home" onClick={() => navigate('/')}>←</button>
-          <div className="arena-header-center">
-            <span className="arena-eyebrow">2026 ODI Edition</span>
-            <strong className="arena-title">Preparing pitch…</strong>
+      <main className="page-container arena-shell">
+        <div className="arena-title-row">
+          <div>
+            <nav className="breadcrumb" aria-label="Breadcrumb">
+              <button type="button" onClick={() => navigate('/')}>Home</button>
+              <span aria-hidden="true">›</span>
+              <strong>Match Centre</strong>
+            </nav>
+            <h1 className="arena-heading">Match Centre</h1>
           </div>
-          <span className="arena-round-pill">R1</span>
-        </header>
+          <span className="edition-pill">Loading…</span>
+        </div>
         <section className="arena-duel">
           <CardSkeleton label="Loading your card" />
           <div className="arena-vs-badge">VS</div>
@@ -62,15 +63,8 @@ export default function MatchPage() {
 
   if (error && !game) {
     return (
-      <main className="arena-shell">
-        <header className="arena-header">
-          <button type="button" className="arena-back" aria-label="Back to home" onClick={() => navigate('/')}>←</button>
-          <div className="arena-header-center">
-            <span className="arena-eyebrow">Match</span>
-            <strong className="arena-title">Unavailable</strong>
-          </div>
-          <span className="arena-round-pill">—</span>
-        </header>
+      <main className="page-container arena-shell">
+        <h1 className="arena-heading" style={{ marginBottom: 14 }}>Match Centre</h1>
         <ErrorState message={error} onRetry={() => void load()} />
       </main>
     )
@@ -78,7 +72,7 @@ export default function MatchPage() {
 
   if (!game) {
     return (
-      <main className="arena-shell">
+      <main className="page-container arena-shell">
         <EmptyState message="Match not found. Return home to start a new game." />
       </main>
     )
@@ -89,12 +83,20 @@ export default function MatchPage() {
   const currentRoundNumber = (game.lastRound?.roundNumber ?? 0) + (isCompleted ? 0 : 1)
 
   const turnLabel = isCompleted
-    ? 'Match complete'
+    ? 'Match Complete'
     : game.tiePotCardCount > 0
-      ? 'Tie pot battle'
+      ? 'Tie Pot Battle'
       : youAreCaller
-        ? 'Your call'
-        : 'Opponent calling'
+        ? 'Your Call'
+        : 'Opponent Calling'
+
+  const turnSub = isCompleted
+    ? 'Final scores locked'
+    : game.tiePotCardCount > 0
+      ? 'Winner takes the pot'
+      : youAreCaller
+        ? 'Select a stat to compare'
+        : 'Waiting for pick'
 
   const turnTone = isCompleted
     ? 'done'
@@ -129,17 +131,24 @@ export default function MatchPage() {
   const oppCardRevealed = showReveal && displayRound ? displayRound.opponentCard : null
 
   return (
-    <main className={`arena-shell phase-${phase}`}>
-      <header className="arena-header">
-        <button type="button" className="arena-back" aria-label="Back to home" onClick={() => navigate('/')}>
-          ←
-        </button>
-        <div className="arena-header-center">
-          <span className={`turn-pill tone-${turnTone}`}>{turnLabel}</span>
-          <strong className="arena-title">{roomMode ? `Room ${roomCode}` : `Vs ${game.difficulty}`}</strong>
+    <main className={`page-container arena-shell phase-${phase}`}>
+      <div className="arena-title-row">
+        <div>
+          <nav className="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onClick={() => navigate('/')}>Home</button>
+            <span aria-hidden="true">›</span>
+            <button type="button" onClick={() => navigate(roomMode ? '/room/create' : '/game/setup')}>
+              {roomMode ? 'Friend Room' : 'Play'}
+            </button>
+            <span aria-hidden="true">›</span>
+            <strong>Match Centre</strong>
+          </nav>
+          <h1 className="arena-heading">Match Centre</h1>
         </div>
-        <span className="arena-round-pill">R{currentRoundNumber}</span>
-      </header>
+        <span className="live-match-pill">
+          {roomMode ? `Room ${roomCode}` : `Vs ${game.difficulty}`}
+        </span>
+      </div>
 
       {roomMode && !opponentConnected && (
         <div className="disconnect-banner" role="status">
@@ -154,32 +163,50 @@ export default function MatchPage() {
         </div>
       )}
 
-      <section className="arena-scoreboard" aria-label="Match scoreboard">
-        <div className={`score-side score-you ${cardHighlight === 'win' ? 'score-bump' : ''}`}>
-          <span className="score-name">{yourName}</span>
-          <div className="score-num-row">
-            <strong className="score-num">{game.humanCardCount}</strong>
-            {streak >= 2 && (
-              <span className="streak-pill" aria-label={`${streak} win streak`}>
-                {streak}x
-              </span>
-            )}
+      {/* KPI Scoreboard Bar: You left, Tie pot center, Opponent right */}
+      <section className="arena-kpi-bar" aria-label="Match scoreboard">
+        <div className={`kpi-cell kpi-you ${cardHighlight === 'win' ? 'score-bump' : ''}`}>
+          <span className="kpi-avatar" aria-hidden="true">{yourName.slice(0, 2).toUpperCase()}</span>
+          <div>
+            <small className="kpi-label">{yourName}</small>
+            <div className="kpi-value-row">
+              <strong className="kpi-num">{game.humanCardCount}</strong>
+              <span className="kpi-unit">cards</span>
+              {streak >= 2 && <span className="streak-pill" aria-label={`${streak} win streak`}>{streak}x</span>}
+            </div>
           </div>
         </div>
 
-        <div className={`score-pot ${game.tiePotCardCount > 0 ? 'pot-active' : ''}`}>
-          <span>Tie pot</span>
-          <strong>{game.tiePotCardCount}</strong>
+        <div className={`kpi-cell kpi-pot ${game.tiePotCardCount > 0 ? 'pot-active' : ''}`}>
+          <small className="kpi-label">Tie Pot</small>
+          <strong className="kpi-num">{game.tiePotCardCount}</strong>
         </div>
 
-        <div className={`score-side score-opp ${oppHighlight === 'win' ? 'score-bump' : ''}`}>
-          <span className="score-name">{opponentName}</span>
-          <strong className="score-num">{game.opponentCardCount}</strong>
+        <div className={`kpi-cell kpi-opp ${oppHighlight === 'win' ? 'score-bump' : ''}`}>
+          <div style={{ textAlign: 'right' }}>
+            <small className="kpi-label">{opponentName}</small>
+            <div className="kpi-value-row" style={{ justifyContent: 'flex-end' }}>
+              <span className="kpi-unit">cards</span>
+              <strong className="kpi-num">{game.opponentCardCount}</strong>
+            </div>
+          </div>
+          <span className="kpi-avatar is-opp" aria-hidden="true">{roomMode ? opponentName.slice(0, 2).toUpperCase() : 'AI'}</span>
+        </div>
+
+        <div className="kpi-cell kpi-round">
+          <small className="kpi-label">Round</small>
+          <strong className="kpi-num">R{currentRoundNumber}</strong>
+        </div>
+
+        <div className={`kpi-turn tone-${turnTone}`}>
+          <strong>{turnLabel}</strong>
+          <small>{turnSub}</small>
         </div>
       </section>
 
       {phase === 'colliding' && <div className="impact-flash" aria-hidden="true" />}
 
+      {/* Duel Stage: Your card left, VS, Opponent hidden card right */}
       <section className="arena-duel" aria-label="Current cards duel">
         <div className={`duel-slot slot-you ${phase === 'colliding' ? 'collide-you' : ''}`}>
           {yourCardToShow ? (
@@ -189,7 +216,10 @@ export default function MatchPage() {
           )}
         </div>
 
-        <div className="arena-vs-badge" aria-hidden="true">VS</div>
+        <div className="arena-vs-col" aria-hidden="true">
+          <div className="arena-vs-badge">VS</div>
+          <span className="vs-caption">{showReveal ? 'Revealed' : 'Hidden until reveal'}</span>
+        </div>
 
         <div className={`duel-slot slot-opp flip-scene ${showReveal && oppCardRevealed ? 'is-flipped' : ''} ${phase === 'colliding' ? 'collide-opp' : ''}`}>
           <div className="flip-inner">
@@ -220,22 +250,36 @@ export default function MatchPage() {
             {isCompleted
               ? 'All rounds complete'
               : youAreCaller
-                ? 'Pick a stat to reveal the opponent card'
-                : 'Waiting for opponent to pick a stat'}
+                ? 'Choose a stat below to reveal the opponent card'
+                : 'Waiting for opponent to choose a stat'}
           </div>
         )}
       </div>
 
       {!isCompleted && game.humanTopCard && (
-        <StatBattlePanel
-          card={yourCardToShow ?? game.humanTopCard}
-          revealedRound={displayRound}
-          phase={phase}
-          canPick={youAreCaller}
-          disabledReason={roomMode ? 'Waiting for opponent turn in room' : 'Computer is choosing a stat…'}
-          pickingStat={pickingStat}
-          onPick={key => void pick(key)}
-        />
+        <div className="arena-bottom-grid">
+          <StatBattlePanel
+            card={yourCardToShow ?? game.humanTopCard}
+            revealedRound={displayRound}
+            phase={phase}
+            canPick={youAreCaller}
+            disabledReason={roomMode ? 'Waiting for opponent turn in room' : 'Computer is choosing a stat…'}
+            pickingStat={pickingStat}
+            onPick={key => void pick(key)}
+          />
+
+          <aside className="history-card surface-card" aria-label="Round history">
+            <div className="history-card-head">
+              <strong>Round History</strong>
+              <span>{history.length} played</span>
+            </div>
+            {history.length === 0 ? (
+              <p className="history-empty">Your resolved rounds will appear here.</p>
+            ) : (
+              <RoundHistoryStrip rounds={history} />
+            )}
+          </aside>
+        </div>
       )}
 
       {isCompleted && (
@@ -249,12 +293,8 @@ export default function MatchPage() {
           busy={rematchBusy}
           onRematch={() => void rematch()}
           onChangeDeck={() => navigate(roomMode ? '/room/create' : '/game/setup')}
-          onShare={() => void shareResult()}
-          shareNotice={shareNotice}
         />
       )}
-
-      <RoundHistoryStrip rounds={history} />
     </main>
   )
 }

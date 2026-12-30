@@ -32,15 +32,46 @@ export default function RoomJoinPage() {
   }
 
   return (
-    <main className="page-shell">
-      <button type="button" className="back-button" onClick={() => navigate(-1)}>← Back</button>
-      <header className="page-header"><p className="eyebrow">Friend match</p><h1>Join room</h1></header>
-      <form className="panel setup-form" onSubmit={join}>
-        <label>Room code<input value={code} onChange={event => setCode(event.target.value.toUpperCase())} maxLength={12} required /></label>
-        <label>Display name<input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={80} required /></label>
+    <main className="page-container narrow">
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <button type="button" onClick={() => navigate('/')}>Home</button>
+        <span aria-hidden="true">›</span>
+        <strong>Join Room</strong>
+      </nav>
+
+      <header className="page-heading">
+        <p className="eyebrow">Friend Match</p>
+        <h1>Join Room</h1>
+        <p>Enter the room code shared by the host and your display name.</p>
+      </header>
+
+      <form className="surface-card lobby-card" onSubmit={join}>
+        <label className="field-label">
+          Room Code
+          <input
+            className="field-input"
+            value={code}
+            onChange={event => setCode(event.target.value.toUpperCase())}
+            maxLength={12}
+            placeholder="e.g. ABC234"
+            style={{ letterSpacing: '0.14em', fontWeight: 900, textTransform: 'uppercase' }}
+            required
+          />
+        </label>
+        <label className="field-label">
+          Display Name
+          <input
+            className="field-input"
+            value={displayName}
+            onChange={event => setDisplayName(event.target.value)}
+            maxLength={80}
+            placeholder="Enter your name"
+            required
+          />
+        </label>
         {error && <p className="inline-error" role="alert">{error}</p>}
-        <button type="submit" className="primary-action" disabled={joining}>
-          {joining ? 'Joining…' : 'Join room'}
+        <button type="submit" className="btn btn-teal btn-block" disabled={joining}>
+          {joining ? 'Joining…' : 'Join Room →'}
         </button>
       </form>
     </main>
