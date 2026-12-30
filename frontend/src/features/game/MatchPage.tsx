@@ -4,6 +4,15 @@ import { LeaveRoomModal } from '../room/components/LeaveRoomModal'
 import { EmptyState, ErrorState } from '../shared/components/Status'
 import { formatBannerText, getStatMeta } from '../shared/format/stats'
 import { CardSkeleton } from '../shared/ui/CardSkeleton'
+import {
+  ClawSlashSvg,
+  CrossedBatsIcon,
+  EmberField,
+  GoldCorners,
+  LavaFissureSvg,
+  StoneNoiseLayer,
+  TorchSconce,
+} from './components/BattlefieldDecor'
 import { MatchResultModal } from './components/MatchResultModal'
 import { RoundHistoryStrip } from './components/RoundHistoryStrip'
 import { StatBattlePanel } from './components/StatBattlePanel'
@@ -15,10 +24,7 @@ function DeckPile({ count, label, variant }: { count: number; label: string; var
   return (
     <div className={`deck-pile is-${variant}`} aria-label={`${label}: ${count} cards`}>
       <div className="deck-pile-inner">
-        <svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true">
-          <path d="M16 3L27 8V17C27 23.2 22.3 27.6 16 29C9.7 27.6 5 23.2 5 17V8L16 3Z" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M11 21L21 10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
+        <CrossedBatsIcon size={24} />
         <strong className="deck-pile-count">{count}</strong>
         <span className="deck-pile-label">{label}</span>
       </div>
@@ -227,8 +233,14 @@ export default function MatchPage() {
 
         {/* Main Battlefield Board */}
         <section className="bf-board" aria-label="Battlefield">
+          <GoldCorners />
+          <TorchSconce side="left" />
+          <TorchSconce side="right" />
+
           {/* OPPONENT RED ZONE (Top): deck pile left, zone label center, hidden card right */}
           <div className="bf-zone-opp">
+            <StoneNoiseLayer />
+            <ClawSlashSvg />
             <DeckPile count={game.opponentCardCount} label="Opp Deck" variant="opp" />
             <span className="bf-zone-banner">Opponent’s Zone</span>
             <div className={`duel-slot flip-scene ${isRevealed && view.opponentCard ? 'is-flipped' : ''} ${phase === 'colliding' ? 'collide-opp' : ''}`}>
@@ -252,6 +264,8 @@ export default function MatchPage() {
 
           {/* LAVA / STONE CENTER SEAM + GOLD VS + STAT CALL BUTTONS */}
           <div className="bf-seam">
+            <LavaFissureSvg />
+            <EmberField />
             <div className="bf-seam-row">
               <div className="bf-vs-medallion" aria-hidden="true">VS</div>
               <div className="banner-slot" aria-live="polite">
@@ -305,13 +319,14 @@ export default function MatchPage() {
                 biggestWin={biggestWin}
                 busy={rematchBusy}
                 onRematch={() => void rematch()}
-                onChangeDeck={() => navigate(roomMode ? '/room/create' : '/game/setup')}
+                onHome={() => navigate('/')}
               />
             )}
           </div>
 
           {/* YOUR BLUE ZONE (Bottom): your gold-framed card left, zone label center, your deck pile right */}
           <div className="bf-zone-you">
+            <StoneNoiseLayer />
             <div className={`duel-slot ${phase === 'colliding' ? 'collide-you' : ''}`}>
               {view.yourCard ? (
                 <TrumpCard card={view.yourCard} side="you" highlight={cardHighlight} />

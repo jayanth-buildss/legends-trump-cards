@@ -10,7 +10,7 @@ type MatchResultModalProps = {
   biggestWin: Round | null
   busy: boolean
   onRematch: () => void
-  onChangeDeck: () => void
+  onHome: () => void
 }
 
 export function MatchResultModal({
@@ -22,13 +22,13 @@ export function MatchResultModal({
   biggestWin,
   busy,
   onRematch,
-  onChangeDeck,
+  onHome,
 }: MatchResultModalProps) {
-  const heading = youWon === true ? 'Victory!' : youWon === false ? 'Match Over' : 'Draw!'
+  const heading = youWon === true ? 'Victory!' : youWon === false ? 'Defeat' : 'Draw!'
   const subtitle = youWon === true
-    ? 'You claimed the opponent deck and won the match.'
+    ? 'You claimed the opponent deck and conquered the battlefield.'
     : youWon === false
-      ? 'Close battle — jump back in for another match.'
+      ? 'A fierce clash — return to the arena for revenge.'
       : 'Deadlock after all rounds.'
 
   return (
@@ -42,7 +42,11 @@ export function MatchResultModal({
       )}
 
       <div className="trophy-badge" aria-hidden="true">
-        {youWon === true ? '🏆' : youWon === false ? '🏏' : '⚖️'}
+        <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
+          <path d="M14 8H34V22C34 27.5 29.5 32 24 32C18.5 32 14 27.5 14 22V8Z" stroke="#f5cb6c" strokeWidth="2.8" fill="rgba(245,203,108,0.18)" />
+          <path d="M24 32V40M16 40H32" stroke="#f5cb6c" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M14 12H8C8 18 10 22 14 22M34 12H40C40 18 38 22 34 22" stroke="#d4a24c" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
       </div>
       <p className="eyebrow">Final result</p>
       <h2>{heading}</h2>
@@ -59,7 +63,7 @@ export function MatchResultModal({
           <div className="highlight-card">
             <small>Best card</small>
             <strong>{bestCard.name}</strong>
-            <span>OVR {bestCard.overallRating ?? '—'} · {bestCard.rarity}</span>
+            <span>Rating {bestCard.overallRating ?? '—'} · {bestCard.rarity}</span>
           </div>
         )}
         {biggestWin && (
@@ -67,7 +71,11 @@ export function MatchResultModal({
             <small>Biggest win</small>
             <strong>{getStatMeta(biggestWin.pickedStat).label}</strong>
             <span>
-              {formatStatValue(biggestWin.pickedStat, biggestWin.humanValue)} vs {formatStatValue(biggestWin.pickedStat, biggestWin.opponentValue)}
+              {formatStatValue(biggestWin.pickedStat, biggestWin.humanValue, {
+                notOut: biggestWin.pickedStat === 'HIGHEST_SCORE' && Boolean(biggestWin.humanCard.highestScoreNotOut),
+              })} vs {formatStatValue(biggestWin.pickedStat, biggestWin.opponentValue, {
+                notOut: biggestWin.pickedStat === 'HIGHEST_SCORE' && Boolean(biggestWin.opponentCard.highestScoreNotOut),
+              })}
               {biggestWin.cardsTransferred > 2 ? ` (+${biggestWin.cardsTransferred})` : ''}
             </span>
           </div>
@@ -78,8 +86,8 @@ export function MatchResultModal({
         <button type="button" className="btn btn-teal" disabled={busy} onClick={onRematch}>
           {busy ? 'Starting…' : 'Rematch'}
         </button>
-        <button type="button" className="btn btn-outline" onClick={onChangeDeck}>
-          Change Deck
+        <button type="button" className="btn btn-outline" onClick={onHome}>
+          Return Home
         </button>
       </div>
     </section>

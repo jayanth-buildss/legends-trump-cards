@@ -175,6 +175,12 @@ public class SeedImportService {
 	}
 
 	private boolean alreadyImported(String file, String sha) {
+		Integer staleFormulaCount = jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM legend_stats WHERE formula_version <> ?",
+				Integer.class, StatRegistry.FORMULA_VERSION);
+		if (staleFormulaCount != null && staleFormulaCount > 0) {
+			return false;
+		}
 		Integer count = jdbcTemplate.queryForObject(
 				"SELECT COUNT(*) FROM import_audit WHERE edition_code=? AND file_name=? AND sha256=? AND status='SUCCESS'",
 				Integer.class, EDITION, file, sha);
