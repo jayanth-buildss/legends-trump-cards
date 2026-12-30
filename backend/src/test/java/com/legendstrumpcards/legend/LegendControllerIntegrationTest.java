@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.legendstrumpcards.TestcontainersConfiguration;
@@ -31,10 +32,18 @@ class LegendControllerIntegrationTest {
 	@Autowired
 	private LegendStatsRepository statsRepository;
 
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
 	private Long verifiedId;
 
 	@BeforeEach
 	void setUp() {
+		jdbcTemplate.update("DELETE FROM game_rounds");
+		jdbcTemplate.update("DELETE FROM game_cards");
+		jdbcTemplate.update("DELETE FROM game_players");
+		jdbcTemplate.update("DELETE FROM games");
+		jdbcTemplate.update("DELETE FROM deck_cards");
 		statsRepository.deleteAll();
 		legendRepository.deleteAll();
 

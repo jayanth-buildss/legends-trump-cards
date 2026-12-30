@@ -11,6 +11,10 @@ public final class LegendSpecifications {
 		return (root, query, criteriaBuilder) -> criteriaBuilder.isTrue(root.get("verified"));
 	}
 
+	public static Specification<Legend> active() {
+		return (root, query, criteriaBuilder) -> criteriaBuilder.isTrue(root.get("active"));
+	}
+
 	public static Specification<Legend> era(LegendEra era) {
 		return (root, query, criteriaBuilder) -> era == null ? null : criteriaBuilder.equal(root.get("era"), era);
 	}
