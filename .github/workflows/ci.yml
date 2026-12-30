@@ -58,3 +58,26 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+  docker:
+    name: Docker build & seed integrity
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify seed CSV row counts
+        run: |
+          core_rows=$(($(wc -l < backend/src/main/resources/data/seed/legend-core-60.csv) - 1))
+          era_rows=$(($(wc -l < backend/src/main/resources/data/seed/era-stars-60.csv) - 1))
+          echo "legend-core-60.csv data rows: $core_rows"
+          echo "era-stars-60.csv data rows: $era_rows"
+          test "$core_rows" -eq 60
+          test "$era_rows" -eq 60
+
+      - name: Build backend Docker image
+        run: docker build -t legends-backend:ci backend
+
+      - name: Build frontend Docker image
+        run: docker build --build-arg VITE_API_BASE_URL=https://api.example.test -t legends-frontend:ci frontend
