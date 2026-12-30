@@ -29,6 +29,8 @@ npm ci
 npm run dev
 ```
 
+Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` for the backend API.
+
 PostgreSQL defaults to `localhost:5432`, database `legends_trump_cards`, user `legends`, and password `legends` for local Docker only. Production values must come from environment variables.
 
 ## Data and player management
@@ -50,6 +52,10 @@ To remove a referenced player, set `legends.active = false`. Never hard delete a
 ## API documentation
 
 When the backend is running, OpenAPI JSON is available from `/v3/api-docs` and the Swagger UI from `/swagger-ui/index.html`.
+
+## Room live updates
+
+The room API supports Server-Sent Events at `GET /api/rooms/{roomCode}/events` with `X-Guest-Token`. The web UI uses short polling for lobby/match state so custom-token authentication remains reliable across browsers and avoids a WebSocket handshake dependency. State-changing room operations publish SSE updates for connected clients.
 
 ## Contributing
 

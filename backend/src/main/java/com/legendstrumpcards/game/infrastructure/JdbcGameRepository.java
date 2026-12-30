@@ -52,6 +52,18 @@ public class JdbcGameRepository implements GameRepository {
 	}
 
 	@Override
+	public void insertFriendGame(UUID gameId, String difficulty, int cardsEach, Long deckId, long seed) {
+		jdbcTemplate.update(
+				"""
+				INSERT INTO games (
+					id, opponent_type, difficulty, cards_each, deck_id, game_seed,
+					status, tie_pot_card_count, round_count
+				) VALUES (?, 'FRIEND', ?, ?, ?, ?, 'PLAYING', 0, 0)
+				""",
+				gameId, difficulty, cardsEach, deckId, seed);
+	}
+
+	@Override
 	public void insertPlayer(UUID playerId, UUID gameId, String displayName, String playerType, int seat, int cardCount) {
 		jdbcTemplate.update(
 				"""

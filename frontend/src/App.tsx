@@ -1,25 +1,28 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
+import HomePage from './features/home/HomePage'
+import GameSetupPage from './features/game/GameSetupPage'
+import MatchPage from './features/game/MatchPage'
+import RoomCreatePage from './features/room/RoomCreatePage'
+import RoomJoinPage from './features/room/RoomJoinPage'
+import RoomLobbyPage from './features/room/RoomLobbyPage'
+import CollectionPage from './features/collection/CollectionPage'
 
 function App() {
   return (
-    <main className="home">
-      <section className="hero-card" aria-labelledby="game-title">
-        <p className="eyebrow">Cricket trump cards</p>
-        <h1 id="game-title">Legends</h1>
-        <p className="subtitle">Choose your match and build the winning streak.</p>
-      </section>
-
-      <nav className="game-actions" aria-label="Game options">
-        <button type="button" className="primary-action">Play vs Computer</button>
-        <button type="button" className="secondary-action">Play with Friend</button>
-      </nav>
-
-      <section className="quick-links" aria-label="More options">
-        <button type="button">Join Room</button>
-        <button type="button">Collection</button>
-        <button type="button">How to Play</button>
-      </section>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/game/setup" element={<GameSetupPage />} />
+        <Route path="/game/:gameId" element={<MatchPage />} />
+        <Route path="/room/create" element={<RoomCreatePage />} />
+        <Route path="/room/join" element={<RoomJoinPage />} />
+        <Route path="/room/join/:code" element={<RoomJoinPage />} />
+        <Route path="/room/:code/lobby" element={<RoomLobbyPage />} />
+        <Route path="/collection" element={<CollectionPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
