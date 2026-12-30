@@ -104,8 +104,12 @@ public class RoomController {
 
 	@GetMapping(value = "/{roomCode}/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
 	public SseEmitter events(@PathVariable String roomCode,
-			@RequestHeader("X-Guest-Token") String token) {
+			@RequestHeader("X-Guest-Token") String token,
+			jakarta.servlet.http.HttpServletResponse response) {
 		roomService.lobby(roomCode.toUpperCase(), token); // validates the token
+		// Prevent reverse proxies (Railway/Nginx) from buffering SSE frames.
+		response.setHeader("Cache-Control", "no-cache");
+		response.setHeader("X-Accel-Buffering", "no");
 		return sseRegistry.subscribe(roomCode.toUpperCase());
 	}
 

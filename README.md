@@ -157,3 +157,4 @@ The room API supports Server-Sent Events at `GET /api/rooms/{roomCode}/events` w
 - [docs/data-sync.md](docs/data-sync.md) — CSV seed importer, `external_id`, editions, and verification gate
 - [docs/debugging.md](docs/debugging.md) — common errors (`409`, CORS, stale classpath, stale reveal), DB checks
 - [docs/contributing.md](docs/contributing.md) — branching, commits, formatting, tests, and CI
+- [docs/deployment.md](docs/deployment.md) — Railway + Neon deployment runbook, env vars, smoke tests, and recovery
