@@ -6,9 +6,28 @@ import java.sql.SQLException;
 import org.springframework.stereotype.Component;
 
 import com.legendstrumpcards.game.dto.CardDto;
+import com.legendstrumpcards.game.domain.GameCard;
+import com.legendstrumpcards.legend.Legend;
+import com.legendstrumpcards.legend.LegendStats;
 
 @Component
 public class CardMapper {
+
+	public CardDto map(GameCard gameCard) {
+		Legend legend = gameCard.getLegend();
+		LegendStats stats = legend.getStats();
+		return new CardDto(
+				legend.getId(), legend.getName(), legend.getCountry(), legend.getRole(),
+				legend.getRarity().name(),
+				stats == null ? null : stats.getMatches(), stats == null ? null : stats.getRuns(),
+				stats == null ? null : stats.getBattingAverage(), stats == null ? null : stats.getStrikeRate(),
+				stats == null ? null : stats.getHundreds(), stats == null ? null : stats.getHighestScore(),
+				stats == null ? null : stats.getWickets(), stats == null ? null : stats.getBowlingAverage(),
+				stats == null ? null : stats.getEconomy(), stats == null ? null : stats.getCatches(),
+				stats == null ? null : stats.getBattingRating(), stats == null ? null : stats.getBowlingRating(),
+				stats == null ? null : stats.getFieldingRating(), stats == null ? null : stats.getExperienceRating(),
+				stats == null ? null : stats.getOverallRating());
+	}
 
 	public CardDto map(ResultSet rs) throws SQLException {
 		return new CardDto(

@@ -11,87 +11,75 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.legendstrumpcards.game.domain.GameRules;
+import com.legendstrumpcards.game.domain.Deck;
+import com.legendstrumpcards.game.domain.Game;
+import com.legendstrumpcards.game.domain.GameCard;
+import com.legendstrumpcards.game.domain.GamePlayer;
 import com.legendstrumpcards.game.dto.CreateGameRequest;
 import com.legendstrumpcards.game.dto.GameStateDto;
+import com.legendstrumpcards.game.infrastructure.DeckCardRepository;
+import com.legendstrumpcards.game.infrastructure.DeckRepository;
 import com.legendstrumpcards.game.infrastructure.GameCardRepository;
+import com.legendstrumpcards.game.infrastructure.GamePlayerRepository;
 import com.legendstrumpcards.game.infrastructure.GameRepository;
+import com.legendstrumpcards.legend.Legend;
+import com.legendstrumpcards.legend.LegendRepository;
 
 @Service
 public class GameCreationService {
-
 	private final GameRepository gameRepository;
+	private final GamePlayerRepository playerRepository;
 	private final GameCardRepository cardRepository;
+	private final DeckRepository deckRepository;
+	private final DeckCardRepository deckCardRepository;
+	private final LegendRepository legendRepository;
 	private final GameQueryService queryService;
 
-	public GameCreationService(
-			GameRepository gameRepository,
-			GameCardRepository cardRepository,
-			GameQueryService queryService) {
-		this.gameRepository = gameRepository;
-		this.cardRepository = cardRepository;
-		this.queryService = queryService;
+	public GameCreationService(GameRepository gameRepository,GamePlayerRepository playerRepository,
+			GameCardRepository cardRepository,DeckRepository deckRepository,DeckCardRepository deckCardRepository,
+			LegendRepository legendRepository,GameQueryService queryService){
+		this.gameRepository=gameRepository;this.playerRepository=playerRepository;this.cardRepository=cardRepository;
+		this.deckRepository=deckRepository;this.deckCardRepository=deckCardRepository;this.legendRepository=legendRepository;this.queryService=queryService;
 	}
 
 	@Transactional
-	public GameStateDto createComputerGame(CreateGameRequest request) {
-		GameRules.validateCardsEach(request.cardsEach());
-		String difficulty = normalizeDifficulty(request.difficulty());
-		if (!List.of("EASY", "MEDIUM", "HARD").contains(difficulty)) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "difficulty must be EASY, MEDIUM, or HARD");
+	public GameStateDto createComputerGame(CreateGameRequest request){
+		if(request.cardsEach()!=5&&request.cardsEach()!=10&&request.cardsEach()!=15&&request.cardsEach()!=25&&request.cardsEach()!=50)
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"cardsEach must be 5, 10, 15, 25, or 50");
+		String difficulty=normalize(request.difficulty());
+		if(!List.of("EASY","MEDIUM","HARD").contains(difficulty))
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"difficulty must be EASY, MEDIUM, or HARD");
+		Deck deck=deckRepository.findByCodeAndActiveTrue(request.deck())
+				.orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Deck not found: "+request.deck()));
+		List<Long> ids=new java.util.ArrayList<>(deckCardRepository.findEligibleLegendIds(deck.getId()));
+		int required=request.cardsEach()*2;
+		if(ids.size()<required) throw new ResponseStatusException(HttpStatus.CONFLICT,
+				"Deck has "+ids.size()+" eligible legends; "+required+" are required");
+		long seed=new SecureRandom().nextLong();
+		Collections.shuffle(ids,new Random(seed));
+		List<Long> selected=ids.subList(0,required);
+		UUID gameId=UUID.randomUUID();
+		Game game=new Game(gameId,"COMPUTER",difficulty,request.cardsEach(),deck,seed);
+		gameRepository.save(game);
+		UUID humanId=UUID.randomUUID(),computerId=UUID.randomUUID();
+		GamePlayer human=new GamePlayer(humanId,game,displayName(request.displayName()),"HUMAN",1,request.cardsEach());
+		GamePlayer computer=new GamePlayer(computerId,game,"Computer","COMPUTER",2,request.cardsEach());
+		playerRepository.save(human);playerRepository.save(computer);
+		UUID caller=new Random(seed).nextBoolean()?humanId:computerId;
+		game.setCurrentTurnPlayer(caller.equals(humanId)?human:computer);
+		gameRepository.save(game);
+		java.util.Map<Long, Legend> legends = legendRepository.findAllById(selected).stream()
+				.collect(java.util.stream.Collectors.toMap(Legend::getId, legend -> legend));
+		java.util.List<GameCard> cards = new java.util.ArrayList<>();
+		for(int i=0;i<request.cardsEach();i++){
+			Legend hl=legends.get(selected.get(i));
+			Legend cl=legends.get(selected.get(request.cardsEach()+i));
+			cards.add(new GameCard(game,human,hl,i));
+			cards.add(new GameCard(game,computer,cl,i));
 		}
-
-		Long deckId = gameRepository.findActiveDeckId(request.deck());
-		if (deckId == null) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Deck not found: " + request.deck());
-		}
-
-		List<Long> legendIds = gameRepository.findEligibleLegendIds(deckId);
-		int required = request.cardsEach() * 2;
-		if (legendIds.size() < required) {
-			throw new ResponseStatusException(
-					HttpStatus.CONFLICT,
-					"Deck has " + legendIds.size() + " eligible legends; " + required + " are required");
-		}
-
-		long seed = new SecureRandom().nextLong();
-		Collections.shuffle(legendIds, new Random(seed));
-		List<Long> selected = legendIds.subList(0, required);
-
-		UUID gameId = UUID.randomUUID();
-		UUID humanId = UUID.randomUUID();
-		UUID computerId = UUID.randomUUID();
-		UUID callerId = new Random(seed).nextBoolean() ? humanId : computerId;
-
-		gameRepository.insertGame(gameId, difficulty, request.cardsEach(), deckId, seed);
-		gameRepository.insertPlayer(
-				humanId,
-				gameId,
-				displayName(request.displayName()),
-				"HUMAN",
-				1,
-				request.cardsEach());
-		gameRepository.insertPlayer(
-				computerId,
-				gameId,
-				"Computer",
-				"COMPUTER",
-				2,
-				request.cardsEach());
-		gameRepository.setCurrentTurn(gameId, callerId);
-
-		for (int i = 0; i < request.cardsEach(); i++) {
-			cardRepository.insert(gameId, humanId, selected.get(i), i);
-			cardRepository.insert(gameId, computerId, selected.get(request.cardsEach() + i), i);
-		}
+		cardRepository.saveAll(cards);
 		return queryService.getGame(gameId);
 	}
-
-	private String normalizeDifficulty(String difficulty) {
-		return difficulty == null ? "" : difficulty.trim().toUpperCase();
-	}
-
-	private String displayName(String displayName) {
-		return displayName == null || displayName.isBlank() ? "Player" : displayName.trim();
-	}
+	private String normalize(String d){return d==null?"":d.trim().toUpperCase();}
+	private String displayName(String d){return d==null||d.isBlank()?"Player":d.trim();}
 }

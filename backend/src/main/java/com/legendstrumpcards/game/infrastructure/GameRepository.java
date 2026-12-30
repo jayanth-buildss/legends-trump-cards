@@ -1,21 +1,18 @@
 package com.legendstrumpcards.game.infrastructure;
 
-import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-public interface GameRepository {
-	Long findActiveDeckId(String deckCode);
-	List<Long> findEligibleLegendIds(Long deckId);
-	void insertGame(UUID gameId, String difficulty, int cardsEach, Long deckId, long seed);
-	void insertFriendGame(UUID gameId, String difficulty, int cardsEach, Long deckId, long seed);
-	void insertPlayer(UUID playerId, UUID gameId, String displayName, String playerType, int seat, int cardCount);
-	void setCurrentTurn(UUID gameId, UUID callerId);
-	GameRow findById(UUID gameId);
-	GameRow lockById(UUID gameId);
-	UUID findPlayerId(UUID gameId, String playerType);
-	void updateTurn(UUID gameId, UUID callerId);
-	void complete(UUID gameId, UUID winnerId);
-	void incrementRoundCount(UUID gameId);
-	void updateTiePot(UUID gameId, int count);
-	void updatePlayerCardCount(UUID playerId, int count);
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.legendstrumpcards.game.domain.Game;
+import jakarta.persistence.LockModeType;
+
+public interface GameRepository extends JpaRepository<Game,UUID> {
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select g from Game g where g.id=:id")
+	Optional<Game> findByIdForUpdate(@Param("id") UUID id);
 }
