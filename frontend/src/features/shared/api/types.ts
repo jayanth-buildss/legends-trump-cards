@@ -54,7 +54,7 @@ export type GameState = {
 }
 
 export type CreateGameRequest = {
-  deck: string
+  deck?: string
   cardsEach: number
   difficulty: string
   displayName: string

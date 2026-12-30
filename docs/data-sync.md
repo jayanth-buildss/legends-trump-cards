@@ -4,9 +4,9 @@ Player data is strictly data-driven. Never hardcode player rosters in Java or Re
 
 ## Seed Files
 Located in `backend/src/main/resources/data/seed/`:
-- `legend-core-60.csv` → seeds deck `LEGEND_CORE`
-- `era-stars-60.csv` → seeds deck `ERA_STARS`
-- Combined 120 unique rows → seeds deck `ALL_2026_ODI`
+- `legend-core-60.csv` (60 rows)
+- `era-stars-60.csv` (60 rows)
+- Imported together into the single unified deck **`LEGENDS`** (120 rows, edition `2026_ODI_V1`). Legacy rows are preserved safely by forward migration `V9__single_legends_deck.sql`.
 
 ## Identifiers & Editions
 - **`external_id`**: deterministic slug derived from `name-country` (lowercase, non-alphanumerics replaced with `-`), e.g. `virat-kohli-india`.

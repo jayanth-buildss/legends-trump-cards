@@ -21,7 +21,7 @@ export default function HomePage() {
             Trump <span>Cards</span>
           </h1>
           <p className="home-subtitle">
-            Call your strongest ODI career stat, reveal the opponent card, and claim the pot across Legend Core and Era Stars decks.
+            Call your strongest ODI career stat, reveal the opponent card, and claim the pot from the unified 120-player Legends deck.
           </p>
 
           <div className="home-primary-actions">
@@ -69,8 +69,8 @@ export default function HomePage() {
               </svg>
             </div>
             <div className="fan-card-foot">
-              <strong>Legend Core</strong>
-              <small>ODI EDITION</small>
+              <strong>Legends</strong>
+              <small>2026 ODI</small>
             </div>
           </div>
 
@@ -97,8 +97,8 @@ export default function HomePage() {
               </svg>
             </div>
             <div className="fan-card-foot">
-              <strong>Era Stars</strong>
-              <small>ALL ERAS</small>
+              <strong>Trump Card</strong>
+              <small>ODI EDITION</small>
             </div>
           </div>
         </div>

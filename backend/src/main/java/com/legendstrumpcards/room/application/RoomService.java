@@ -71,11 +71,12 @@ public class RoomService {
 		rateLimiter.check("create",rateKey,10);
 		if(request.cardsEach()!=5&&request.cardsEach()!=10&&request.cardsEach()!=15&&request.cardsEach()!=25&&request.cardsEach()!=50)
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"cardsEach must be 5, 10, 15, 25, or 50");
-		Deck deck=deckRepository.findByCodeAndActiveTrue(request.deckCode()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Deck not found: "+request.deckCode()));
+		String deckCode = (request.deckCode() == null || request.deckCode().isBlank()) ? "LEGENDS" : request.deckCode().trim();
+		Deck deck=deckRepository.findByCodeAndActiveTrue(deckCode).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Deck not found: "+deckCode));
 		eligibilityService.validateAvailableCards(deck.getCode(), deck.getId(), request.cardsEach());
 		String code;do code=generateCode();while(roomRepository.existsByRoomCode(code));
 		UUID roomId=UUID.randomUUID(),hostId=UUID.randomUUID();String token=tokenHasher.newToken();
-		Room room=new Room(roomId,code,request.cardsEach(),deck,request.deckCode(),"MEDIUM",Instant.now().plusSeconds(86400));
+		Room room=new Room(roomId,code,request.cardsEach(),deck,deckCode,"MEDIUM",Instant.now().plusSeconds(86400));
 		roomRepository.save(room);
 		RoomPlayer host=new RoomPlayer(hostId,room,request.hostDisplayName().trim(),tokenHasher.hash(token),"HOST",false);
 		roomPlayerRepository.save(host);room.setHostPlayer(host);roomRepository.save(room);

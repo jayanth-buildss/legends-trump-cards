@@ -354,7 +354,6 @@
 .tc-ovr-label { font-size: 7px; font-weight: 900; letter-spacing: 0.08em; color: var(--text-soft); margin-top: 1px; }
 
 .tc-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-.tc-era-badge,
 .tc-rarity-badge {
   font-size: 9px;
   font-weight: 900;
@@ -364,7 +363,6 @@
   border-radius: 999px;
   line-height: 1.25;
 }
-.tc-era-badge { background: #e8f0f6; color: var(--text-muted); }
 .tc-rarity-badge { background: var(--navy-900); color: #fde047; }
 .tc-rarity-classic .tc-rarity-badge { background: #e2e8f0; color: #334155; }
 .tc-rarity-rare .tc-rarity-badge { background: #dbeafe; color: #1d4ed8; }

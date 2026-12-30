@@ -2,7 +2,7 @@
 
 ## Match Setup
 - **Allowed `cardsEach`:** `5`, `10`, `15`, `25`, `50`.
-- **Decks:** `LEGEND_CORE` (60), `ERA_STARS` (60), `ALL_2026_ODI` (120). A 50-card match requires `ALL_2026_ODI` (100 cards total).
+- **Deck:** One unified **`LEGENDS`** deck (120 players in `2026_ODI_V1`). No deck selection or era filters appear in the UI.
 - **Eligibility:**
   - Production/default (`app.catalog.include-unverified=false`): verified, active legends only.
   - Development (`--spring.profiles.active=dev`, configured solely in `application-dev.yml`): complete unverified rows are allowed for local playtests.

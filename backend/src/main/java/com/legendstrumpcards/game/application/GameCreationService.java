@@ -51,8 +51,9 @@ public class GameCreationService {
 		String difficulty=normalize(request.difficulty());
 		if(!List.of("EASY","MEDIUM","HARD").contains(difficulty))
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"difficulty must be EASY, MEDIUM, or HARD");
-		Deck deck=deckRepository.findByCodeAndActiveTrue(request.deck())
-				.orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Deck not found: "+request.deck()));
+		String deckCode = (request.deck() == null || request.deck().isBlank()) ? "LEGENDS" : request.deck().trim();
+		Deck deck=deckRepository.findByCodeAndActiveTrue(deckCode)
+				.orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Deck not found: "+deckCode));
 		eligibilityService.validateAvailableCards(deck.getCode(), deck.getId(), request.cardsEach());
 		List<Long> ids=new java.util.ArrayList<>(eligibilityService.eligibleLegendIds(deck.getId()));
 		int required=request.cardsEach()*2;

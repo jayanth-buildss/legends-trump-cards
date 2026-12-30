@@ -93,23 +93,6 @@ export function formatRoleLabel(role: string): string {
   }
 }
 
-export function formatEraBadge(era: string | null | undefined): string {
-  switch ((era ?? '').toUpperCase()) {
-    case '2000S':
-      return '2000s'
-    case '2010S':
-      return '2010s'
-    case '2020S':
-      return '2020s'
-    case 'CULT_HERO':
-      return 'Cult Hero'
-    case 'RISING_STAR':
-      return 'Rising Star'
-    default:
-      return 'ODI'
-  }
-}
-
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return 'L'

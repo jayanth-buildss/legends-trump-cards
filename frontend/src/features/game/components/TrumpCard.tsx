@@ -1,6 +1,5 @@
 import type { Card } from '../../shared/api/types'
 import {
-  formatEraBadge,
   formatRoleLabel,
   getCountryAccent,
   getInitials,
@@ -66,7 +65,6 @@ export function TrumpCard({ card, side, highlight = null, compact = false }: Tru
               <span className="tc-ovr-label">RATING</span>
             </div>
             <div className="tc-badges">
-              <span className="tc-era-badge">{formatEraBadge(card.era)}</span>
               <span className="tc-rarity-badge">{rarity.label}</span>
             </div>
           </header>
