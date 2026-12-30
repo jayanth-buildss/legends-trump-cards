@@ -50,7 +50,7 @@ public class LegendStats {
 
 	private BigDecimal economy;
 
-	@Column(nullable = false)
+	@Column
 	private Integer catches;
 
 	@Column(name = "batting_rating", nullable = false)
@@ -67,6 +67,9 @@ public class LegendStats {
 
 	@Column(name = "overall_rating", nullable = false)
 	private Integer overallRating;
+
+	@Column(name = "formula_version", nullable = false)
+	private String formulaVersion = "1.0";
 
 	protected LegendStats() {
 	}
@@ -108,5 +111,21 @@ public class LegendStats {
 	public Integer getFieldingRating() { return fieldingRating; }
 	public Integer getExperienceRating() { return experienceRating; }
 	public Integer getOverallRating() { return overallRating; }
+	public String getFormulaVersion() { return formulaVersion; }
+	public void setFormulaVersion(String formulaVersion) { this.formulaVersion = formulaVersion; }
 	public void setMatches(Integer matches) { this.matches = matches; }
+	public void setRuns(Integer runs) { this.runs = runs; }
+	public void setBattingAverage(BigDecimal battingAverage) { this.battingAverage = battingAverage; }
+	public void setStrikeRate(BigDecimal strikeRate) { this.strikeRate = strikeRate; }
+	public void setHundreds(Integer hundreds) { this.hundreds = hundreds; }
+	public void setHighestScore(Integer highestScore) { this.highestScore = highestScore; }
+	public void setWickets(Integer wickets) { this.wickets = wickets; }
+	public void setBowlingAverage(BigDecimal bowlingAverage) { this.bowlingAverage = bowlingAverage; }
+	public void setEconomy(BigDecimal economy) { this.economy = economy; }
+	public void setCatches(Integer catches) { this.catches = catches; }
+	public void setBattingRating(Integer battingRating) { this.battingRating = battingRating; }
+	public void setBowlingRating(Integer bowlingRating) { this.bowlingRating = bowlingRating; }
+	public void setFieldingRating(Integer fieldingRating) { this.fieldingRating = fieldingRating; }
+	public void setExperienceRating(Integer experienceRating) { this.experienceRating = experienceRating; }
+	public void setOverallRating(Integer overallRating) { this.overallRating = overallRating; }
 }

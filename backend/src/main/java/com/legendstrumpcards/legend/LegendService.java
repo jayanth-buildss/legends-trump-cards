@@ -7,15 +7,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 @Transactional(readOnly = true)
 public class LegendService {
 
 	private final LegendRepository repository;
+	private final boolean includeUnverified;
 
-	public LegendService(LegendRepository repository) {
+	public LegendService(LegendRepository repository,
+			@Value("${app.catalog.include-unverified:false}") boolean includeUnverified) {
 		this.repository = repository;
+		this.includeUnverified = includeUnverified;
 	}
 
 	public Page<LegendSummaryDto> findLegends(
@@ -25,13 +29,15 @@ public class LegendService {
 			Rarity rarity,
 			String search,
 			Pageable pageable) {
-		Specification<Legend> specification = LegendSpecifications.verified()
-				.and(LegendSpecifications.active())
+		Specification<Legend> specification = LegendSpecifications.active()
 				.and(LegendSpecifications.era(era))
 				.and(LegendSpecifications.country(country))
 				.and(LegendSpecifications.role(role))
 				.and(LegendSpecifications.rarity(rarity))
 				.and(LegendSpecifications.search(search));
+		if (!includeUnverified) {
+			specification = specification.and(LegendSpecifications.verified());
+		}
 
 		return repository.findAll(specification, pageable).map(LegendSummaryDto::from);
 	}

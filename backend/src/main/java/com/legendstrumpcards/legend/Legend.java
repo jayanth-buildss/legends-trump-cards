@@ -26,6 +26,9 @@ public class Legend {
 	@Column(nullable = false, length = 120)
 	private String name;
 
+	@Column(name = "external_id", nullable = false, length = 200)
+	private String externalId;
+
 	@Column(nullable = false, length = 80)
 	private String country;
 
@@ -67,10 +70,15 @@ public class Legend {
 	protected Legend() {
 	}
 
+	private static String slug(String value) {
+		return value.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+	}
+
 	public Legend(String name, String country, String role, LegendEra era, Rarity rarity,
 			String imageUrl, String sourceUrl, LocalDate statsAsOf, boolean verified) {
 		this.name = name;
 		this.country = country;
+		this.externalId = slug(name + "-" + country);
 		this.role = role;
 		this.era = era;
 		this.rarity = rarity;
@@ -80,8 +88,16 @@ public class Legend {
 		this.verified = verified;
 	}
 
+	public Legend(String externalId, String name, String country, String role, LegendEra era, Rarity rarity,
+			String imageUrl, String sourceUrl, LocalDate statsAsOf, boolean verified) {
+		this(name, country, role, era, rarity, imageUrl, sourceUrl, statsAsOf, verified);
+		this.externalId = externalId;
+	}
+
 	public Long getId() { return id; }
 	public String getName() { return name; }
+	public String getExternalId() { return externalId; }
+	public void setExternalId(String externalId) { this.externalId = externalId; }
 	public String getCountry() { return country; }
 	public String getRole() { return role; }
 	public LegendEra getEra() { return era; }
@@ -92,4 +108,14 @@ public class Legend {
 	public boolean isVerified() { return verified; }
 	public boolean isActive() { return active; }
 	public LegendStats getStats() { return stats; }
+	public void setName(String name) { this.name = name; }
+	public void setCountry(String country) { this.country = country; }
+	public void setRole(String role) { this.role = role; }
+	public void setEra(LegendEra era) { this.era = era; }
+	public void setRarity(Rarity rarity) { this.rarity = rarity; }
+	public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+	public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }
+	public void setStatsAsOf(LocalDate statsAsOf) { this.statsAsOf = statsAsOf; }
+	public void setVerified(boolean verified) { this.verified = verified; }
+	public void setActive(boolean active) { this.active = active; }
 }

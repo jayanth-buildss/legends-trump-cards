@@ -46,10 +46,10 @@ class RoomControllerIntegrationTest {
 				Long.class);
 		for (int i = 1; i <= 10; i++) {
 			Long legendId = jdbc.queryForObject("""
-					INSERT INTO legends (name, country, role, era, rarity, source_url, stats_as_of, verified, active)
-					VALUES (?, 'India', 'BATTER', '2000S', 'CLASSIC',
+					INSERT INTO legends (external_id, name, country, role, era, rarity, source_url, stats_as_of, verified, active)
+					VALUES (?, ?, 'India', 'BATTER', '2000S', 'CLASSIC',
 					        'https://verified.example.test/source', ?, TRUE, TRUE) RETURNING id
-					""", Long.class, "Room Player " + i, LocalDate.of(2025, 1, 1));
+					""", Long.class, "room-player-" + i + "-india", "Room Player " + i, LocalDate.of(2025, 1, 1));
 			jdbc.update("""
 					INSERT INTO legend_stats (legend_id, matches, runs, batting_average, strike_rate,
 						hundreds, highest_score, wickets, bowling_average, economy, catches,
