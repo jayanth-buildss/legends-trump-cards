@@ -50,11 +50,14 @@ public class GameQueryService {
 		GamePlayer opponent=findOpponent(game,viewer,human);
 		CardDto viewerTop=cardRepository.findTopCard(gameId,viewer.getId()).map(cardMapper::map).orElse(null);
 		RoundDto last=roundRepository.findLast(gameId).map(r->mapRound(r,human)).orElse(null);
+		UUID callerId=game.getCurrentTurnPlayer()==null?null:game.getCurrentTurnPlayer().getId();
+		UUID winnerId=game.getWinnerPlayer()==null?null:game.getWinnerPlayer().getId();
+		boolean callerIsViewer=callerId!=null&&callerId.equals(viewer.getId());
+		Boolean winnerIsViewer=winnerId==null?null:winnerId.equals(viewer.getId());
 		return new GameStateDto(game.getId(),game.getStatus(),game.getCardsEach(),game.getDifficulty(),
 				(int)cardRepository.countByGameIdAndPlayerIdAndInTiePotFalse(gameId,viewer.getId()),
 				(int)cardRepository.countByGameIdAndPlayerIdAndInTiePotFalse(gameId,opponent.getId()),
-				game.getTiePotCardCount(),game.getCurrentTurnPlayer()==null?null:game.getCurrentTurnPlayer().getId(),
-				game.getWinnerPlayer()==null?null:game.getWinnerPlayer().getId(),viewerTop,last);
+				game.getTiePotCardCount(),callerId,winnerId,callerIsViewer,winnerIsViewer,viewerTop,last);
 	}
 
 	private GamePlayer findOpponent(Game game,GamePlayer viewer,GamePlayer human){
@@ -70,10 +73,12 @@ public class GameQueryService {
 		boolean callerIsHuman=r.getCallerPlayer().getId().equals(human.getId());
 		CardDto humanCard=cardMapper.map(callerIsHuman?r.getPlayerCard():r.getOpponentCard());
 		CardDto opponentCard=cardMapper.map(callerIsHuman?r.getOpponentCard():r.getPlayerCard());
+		UUID winnerId=r.getWinnerPlayer()==null?null:r.getWinnerPlayer().getId();
+		Boolean winnerIsHuman=winnerId==null?null:winnerId.equals(human.getId());
 		return new RoundDto(r.getRoundNumber(),r.getPickedStat(),
 				callerIsHuman?r.getPlayerValue():r.getOpponentValue(),
 				callerIsHuman?r.getOpponentValue():r.getPlayerValue(),
-				humanCard,opponentCard,r.getWinnerPlayer()==null?null:r.getWinnerPlayer().getId(),
+				humanCard,opponentCard,winnerId,winnerIsHuman,
 				r.isTie(),r.getCardsTransferred());
 	}
 }

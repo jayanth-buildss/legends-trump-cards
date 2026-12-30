@@ -12,8 +12,10 @@ public final class RoomLobbyRoundMapper {
 		boolean callerIsHuman=r.getCallerPlayer().getId().equals(human.getId());
 		CardDto humanCard=mapper.map(callerIsHuman?r.getPlayerCard():r.getOpponentCard());
 		CardDto opponentCard=mapper.map(callerIsHuman?r.getOpponentCard():r.getPlayerCard());
+		var winnerId=r.getWinnerPlayer()==null?null:r.getWinnerPlayer().getId();
+		Boolean winnerIsHuman=winnerId==null?null:winnerId.equals(human.getId());
 		return new RoundDto(r.getRoundNumber(),r.getPickedStat(),callerIsHuman?r.getPlayerValue():r.getOpponentValue(),
 				callerIsHuman?r.getOpponentValue():r.getPlayerValue(),humanCard,opponentCard,
-				r.getWinnerPlayer()==null?null:r.getWinnerPlayer().getId(),r.isTie(),r.getCardsTransferred());
+				winnerId,winnerIsHuman,r.isTie(),r.getCardsTransferred());
 	}
 }

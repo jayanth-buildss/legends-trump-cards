@@ -32,10 +32,6 @@ public class GameService {
 		return queryService.getGame(gameId);
 	}
 
-	public GameStateDto getGameForPlayer(UUID gameId, UUID playerId) {
-		return queryService.getGameForPlayer(gameId, playerId);
-	}
-
 	public RoundPickResponseDto pick(UUID gameId, int roundNumber, String idempotencyKey, String requestedStat) {
 		return roundResolutionService.pick(gameId, roundNumber, idempotencyKey, requestedStat);
 	}

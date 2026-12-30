@@ -11,6 +11,7 @@ public record RoundDto(
 		CardDto humanCard,
 		CardDto opponentCard,
 		UUID winnerPlayerId,
+		Boolean winnerIsHuman,
 		boolean tie,
 		int cardsTransferred) {
 }
