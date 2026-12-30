@@ -12,7 +12,7 @@ public class CorsConfig {
 
 	private final String[] allowedOrigins;
 
-	public CorsConfig(@Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}") String[] allowedOrigins) {
+	public CorsConfig(@Value("${app.cors.allowed-origins:}") String[] allowedOrigins) {
 		this.allowedOrigins = allowedOrigins;
 	}
 
@@ -20,7 +20,10 @@ public class CorsConfig {
 	public CorsFilter corsFilter() {
 		CorsConfiguration configuration = new CorsConfiguration();
 		for (String origin : allowedOrigins) {
-			configuration.addAllowedOrigin(origin.trim());
+			String trimmed = origin.trim();
+			if (!trimmed.isEmpty()) {
+				configuration.addAllowedOrigin(trimmed);
+			}
 		}
 		configuration.addAllowedHeader("*");
 		configuration.addAllowedMethod("GET");

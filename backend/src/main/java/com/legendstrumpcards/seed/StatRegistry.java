@@ -5,7 +5,7 @@ import java.math.RoundingMode;
 import java.util.Map;
 
 public final class StatRegistry {
-	public static final String FORMULA_VERSION = "1.0";
+	public static final String FORMULA_VERSION = "1.1";
 	public static final int LEGEND_THRESHOLD = 85;
 	public static final int EPIC_THRESHOLD = 78;
 	public static final int RARE_THRESHOLD = 70;
@@ -26,27 +26,55 @@ public final class StatRegistry {
 		return Boolean.TRUE.equals(LOWER_IS_BETTER.get(stat));
 	}
 
+	/**
+	 * Calibrated Rating Formula v1.1:
+	 * - Smooth sqrt volume scaling with realistic ODI career anchors.
+	 * - Sub-ratings clamped 15-99 (unqualified/low-volume bowling capped 15-32).
+	 * - Role-aware overall weighting with best-discipline + synergy for ALL_ROUNDER.
+	 */
 	public static RatingSet ratings(SeedRow r) {
-		int batting = 0;
-		if (r.matches() >= 25 && r.runs() >= 1000) {
-			batting = clamp(Math.round(40f * clamp01(r.runs() / 18000f)
-					+ 25f * clamp01(r.battingAverage().floatValue() / 60f)
-					+ 20f * clamp01(r.strikeRate().floatValue() / 110f)
-					+ 15f * clamp01(r.hundreds() / 50f)));
+		int matches = r.matches();
+		int runs = r.runs();
+		int wickets = r.wickets();
+
+		int batting;
+		if (matches < 15 || runs < 300 || r.battingAverage() == null || r.strikeRate() == null) {
+			batting = clamp(Math.round(15f + Math.min(23f, runs / 20f)), 15, 38);
+		} else {
+			double vol = Math.sqrt(clamp01(matches / 220.0));
+			double quality = 0.36 * Math.sqrt(clamp01(runs / 13000.0))
+					+ 0.30 * clamp01((r.battingAverage().doubleValue() - 10.0) / 42.0)
+					+ 0.19 * clamp01((r.strikeRate().doubleValue() - 62.0) / 43.0)
+					+ 0.15 * Math.sqrt(clamp01(r.hundreds() / 32.0));
+			batting = clamp(Math.round((float) (15.0 + 84.0 * (0.22 * vol + 0.78) * quality)), 15, 99);
 		}
 
-		int bowling = 0;
-		if (r.matches() >= 25 && r.wickets() >= 50 && r.bowlingAverage() != null && r.economy() != null) {
-			bowling = clamp(Math.round(55f * clamp01(r.wickets() / 300f)
-					+ 25f * (1f - clamp01(r.bowlingAverage().floatValue() / 50f))
-					+ 20f * (1f - clamp01(r.economy().floatValue() / 7f))));
+		int bowling;
+		if (wickets < 25 || r.bowlingAverage() == null || r.economy() == null) {
+			bowling = clamp(Math.round(15f + Math.min(17f, wickets * 0.65f)), 15, 32);
+		} else {
+			double vol = Math.sqrt(clamp01(matches / 110.0));
+			double quality = 0.42 * Math.sqrt(clamp01(wickets / 240.0))
+					+ 0.34 * clamp01((44.0 - r.bowlingAverage().doubleValue()) / 23.0)
+					+ 0.24 * clamp01((6.2 - r.economy().doubleValue()) / 2.4);
+			bowling = clamp(Math.round((float) (15.0 + 84.0 * (0.16 * vol + 0.84) * quality)), 15, 99);
 		}
 
-		int fielding = clamp(Math.round(r.matches() < 25 || r.catches() == null ? 0 :
-				30f * clamp01(r.matches() / 350f) + 70f * clamp01(r.catches().floatValue() / 400f)));
-		int experience = clamp(Math.round(100f * clamp01(r.matches() / 350f)));
-		int overall = clamp(Math.round(batting * 0.35f + bowling * 0.25f
-				+ fielding * 0.20f + experience * 0.20f));
+		double catchesVal = r.catches() == null ? 0.0 : r.catches();
+		int fielding = clamp(Math.round((float) (15.0 + 82.0
+				* (0.66 * Math.sqrt(clamp01(catchesVal / 220.0))
+						+ 0.34 * Math.sqrt(clamp01(matches / 240.0))))), 15, 97);
+
+		int experience = clamp(Math.round((float) (15.0 + 84.0 * Math.sqrt(clamp01(matches / 320.0)))), 15, 99);
+
+		double rawOverall = switch (r.role().toUpperCase()) {
+			case "BATTER" -> 0.60 * batting + 0.15 * fielding + 0.19 * experience + 0.06 * bowling;
+			case "BOWLER" -> 0.64 * bowling + 0.13 * fielding + 0.17 * experience + 0.06 * batting;
+			case "WICKETKEEPER_BATTER" -> 0.52 * batting + 0.28 * fielding + 0.20 * experience;
+			default -> 0.50 * Math.max(batting, bowling) + 0.28 * Math.min(batting, bowling)
+					+ 0.07 * fielding + 0.15 * experience;
+		};
+		int overall = clamp(Math.round((float) rawOverall), 15, 99);
 		return new RatingSet(batting, bowling, fielding, experience, overall);
 	}
 
@@ -57,8 +85,13 @@ public final class StatRegistry {
 		return "CLASSIC";
 	}
 
-	private static float clamp01(float value) { return Math.max(0f, Math.min(1f, value)); }
-	private static int clamp(int value) { return Math.max(0, Math.min(100, value)); }
+	private static double clamp01(double value) {
+		return Math.max(0.0, Math.min(1.0, value));
+	}
+
+	private static int clamp(int value, int min, int max) {
+		return Math.max(min, Math.min(max, value));
+	}
 
 	public record RatingSet(int batting, int bowling, int fielding, int experience, int overall) {}
 

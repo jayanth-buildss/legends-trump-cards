@@ -25,7 +25,9 @@ Unset `SEED_ENABLED` after importing.
 ## Verification Gate
 - A row is marked `verified = true` only when the CSV marks `verified=true` **and** `CsvSeedValidator.isComplete(row)` passes (required `source_url`, `stats_as_of`, batting avg, strike rate, catches, plus bowling avg/economy for bowlers/all-rounders).
 - Production/default runs keep `app.catalog.include-unverified=false`.
-- Dev runs (`application-dev.yml` / `application-dev.properties`) set `app.catalog.include-unverified=true` for local inspection and playtests.
+- Dev runs (`application-dev.yml`) set `app.catalog.include-unverified=true` and local CORS origins for local inspection and playtests.
+- Base/prod runs (`application.properties`) keep `app.catalog.include-unverified=false` and empty fail-closed `app.cors.allowed-origins`.
+- Rating formula is `1.1` (`StatRegistry.FORMULA_VERSION`). Advisory lock `61012026` runs on PostgreSQL and fails loudly if lock acquisition errors.
 
 ## Updating / Retiring Players Safely
 - **Update stats:** edit the CSV row with updated `source_url` and `stats_as_of` (SHA-256 changes, importer re-runs and upserts by `external_id`).

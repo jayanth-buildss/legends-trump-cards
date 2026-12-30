@@ -11,6 +11,7 @@ export type Card = {
   strikeRate: number | null
   hundreds: number | null
   highestScore: number | null
+  highestScoreNotOut?: boolean | null
   wickets: number | null
   bowlingAverage: number | null
   economy: number | null

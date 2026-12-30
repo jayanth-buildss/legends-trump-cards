@@ -2,8 +2,9 @@ package com.legendstrumpcards.game.application;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.legendstrumpcards.game.domain.ComputerOpponent;
 import com.legendstrumpcards.game.domain.Game;
 import com.legendstrumpcards.game.domain.GameCard;
 import com.legendstrumpcards.game.domain.GamePlayer;
@@ -25,6 +27,7 @@ import com.legendstrumpcards.game.infrastructure.GameCardRepository;
 import com.legendstrumpcards.game.infrastructure.GamePlayerRepository;
 import com.legendstrumpcards.game.infrastructure.GameRepository;
 import com.legendstrumpcards.game.infrastructure.GameRoundRepository;
+import com.legendstrumpcards.legend.LegendRepository;
 
 @Service
 public class RoundResolutionService {
@@ -32,14 +35,23 @@ public class RoundResolutionService {
 	private final GamePlayerRepository playerRepository;
 	private final GameCardRepository cardRepository;
 	private final GameRoundRepository roundRepository;
+	private final DeckEligibilityService eligibilityService;
+	private final LegendRepository legendRepository;
 	private final GameQueryService queryService;
 	private final CardMapper cardMapper;
 
-	public RoundResolutionService(GameRepository gameRepository,GamePlayerRepository playerRepository,
-			GameCardRepository cardRepository,GameRoundRepository roundRepository,
-			GameQueryService queryService,CardMapper cardMapper){
-		this.gameRepository=gameRepository;this.playerRepository=playerRepository;this.cardRepository=cardRepository;
-		this.roundRepository=roundRepository;this.queryService=queryService;this.cardMapper=cardMapper;
+	public RoundResolutionService(GameRepository gameRepository, GamePlayerRepository playerRepository,
+			GameCardRepository cardRepository, GameRoundRepository roundRepository,
+			DeckEligibilityService eligibilityService, LegendRepository legendRepository,
+			GameQueryService queryService, CardMapper cardMapper) {
+		this.gameRepository = gameRepository;
+		this.playerRepository = playerRepository;
+		this.cardRepository = cardRepository;
+		this.roundRepository = roundRepository;
+		this.eligibilityService = eligibilityService;
+		this.legendRepository = legendRepository;
+		this.queryService = queryService;
+		this.cardMapper = cardMapper;
 	}
 
 	@Transactional
@@ -78,11 +90,18 @@ public class RoundResolutionService {
 		GameCard callerCard=cardRepository.findTopCard(gameId,caller.getId()).orElse(null);
 		GameCard opponentCard=cardRepository.findTopCard(gameId,callerIsHuman?opponent.getId():human.getId()).orElse(null);
 		if(callerCard==null||opponentCard==null) throw new ResponseStatusException(HttpStatus.CONFLICT,"No active top cards remain");
-		CardDto callerDto=cardMapper.map(callerCard);
-		OdiStat stat=callerIsHuman?parse(requestedStat):select(game.getDifficulty(),callerDto,game.getGameSeed(),roundNumber);
-		BigDecimal callerValue=value(stat,callerDto);
-		BigDecimal opponentValue=value(stat,cardMapper.map(opponentCard));
-		StatComparator.Result comparison=StatComparator.compare(stat,callerValue,opponentValue);
+		CardDto callerDto = cardMapper.map(callerCard);
+		CardDto opponentDto = cardMapper.map(opponentCard);
+		OdiStat stat = callerIsHuman
+				? parse(requestedStat)
+				: ComputerOpponent.select(game.getDifficulty(), callerDto, buildReferencePool(game, callerDto), game.getGameSeed() ^ roundNumber);
+		BigDecimal callerValue = ComputerOpponent.valueOf(stat, callerDto);
+		BigDecimal opponentValue = ComputerOpponent.valueOf(stat, opponentDto);
+		StatComparator.Result comparison = stat == OdiStat.HIGHEST_SCORE
+				? StatComparator.compareHighestScore(
+						callerValue, Boolean.TRUE.equals(callerDto.highestScoreNotOut()),
+						opponentValue, Boolean.TRUE.equals(opponentDto.highestScoreNotOut()))
+				: StatComparator.compare(stat, callerValue, opponentValue);
 		GamePlayer winner=comparison==StatComparator.Result.TIE?null:
 				comparison==StatComparator.Result.LEFT?caller:
 				(caller.getId().equals(human.getId())?opponent:human);
@@ -119,17 +138,41 @@ public class RoundResolutionService {
 		for(GameCard c:ids){c.transferTo(winner,position++);cardRepository.save(c);}
 		game.setTiePotCardCount(0);return ids.size();
 	}
-	private OdiStat parse(String s){OdiStat st=OdiStat.FROM_REQUEST.get(s);if(st==null)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Unknown stat: "+s);return st;}
-	private OdiStat select(String difficulty,CardDto card,long seed,int round){
-		List<OdiStat> stats=List.of(OdiStat.MATCHES,OdiStat.RUNS,OdiStat.BATTING_AVERAGE,OdiStat.STRIKE_RATE,OdiStat.HUNDREDS,OdiStat.HIGHEST_SCORE,OdiStat.WICKETS,OdiStat.BOWLING_AVERAGE,OdiStat.ECONOMY,OdiStat.CATCHES);
-		List<OdiStat> usable=stats.stream().filter(s->value(s,card)!=null).toList();if(usable.isEmpty())return OdiStat.RUNS;
-		Random r=new Random(seed^round);
-		if("EASY".equals(difficulty))return usable.get(r.nextInt(usable.size()));
-		OdiStat strongest=usable.get(0);Integer rating=rating(strongest,card);
-		for(OdiStat s:usable){Integer x=rating(s,card);if(x!=null&&(rating==null||x>rating)){strongest=s;rating=x;}}
-		if("MEDIUM".equals(difficulty)&&r.nextInt(100)>=75)return usable.get(r.nextInt(usable.size()));
-		return strongest;
+	private OdiStat parse(String s) {
+		OdiStat st = OdiStat.FROM_REQUEST.get(s);
+		if (st == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown stat: " + s);
+		return st;
 	}
-	private Integer rating(OdiStat s,CardDto c){return switch(s){case MATCHES,HIGHEST_SCORE,HUNDREDS,RUNS,BATTING_AVERAGE,STRIKE_RATE->c.battingRating();case WICKETS,BOWLING_AVERAGE,ECONOMY->c.bowlingRating();case CATCHES->c.fieldingRating();};}
-	private BigDecimal value(OdiStat s,CardDto c){return switch(s){case MATCHES->c.matches()==null?null:BigDecimal.valueOf(c.matches());case RUNS->c.runs()==null?null:BigDecimal.valueOf(c.runs());case BATTING_AVERAGE->c.battingAverage();case STRIKE_RATE->c.strikeRate();case HUNDREDS->c.hundreds()==null?null:BigDecimal.valueOf(c.hundreds());case HIGHEST_SCORE->c.highestScore()==null?null:BigDecimal.valueOf(c.highestScore());case WICKETS->c.wickets()==null?null:BigDecimal.valueOf(c.wickets());case BOWLING_AVERAGE->c.bowlingAverage();case ECONOMY->c.economy();case CATCHES->c.catches()==null?null:BigDecimal.valueOf(c.catches());};}
+
+	/**
+	 * Builds a fair reference pool of deck cards excluding the AI's own current card.
+	 * On HARD, also excludes cards already seen in resolved rounds so AI adapts without peeking.
+	 */
+	private List<CardDto> buildReferencePool(Game game, CardDto callerCard) {
+		List<Long> deckIds = eligibilityService.eligibleLegendIds(game.getDeck().getId());
+		Set<Long> excluded = new HashSet<>();
+		excluded.add(callerCard.legendId());
+		if ("HARD".equalsIgnoreCase(game.getDifficulty())) {
+			for (GameRound r : roundRepository.findRoundsNewestFirst(game.getId())) {
+				excluded.add(r.getPlayerCard().getLegend().getId());
+				excluded.add(r.getOpponentCard().getLegend().getId());
+			}
+		}
+		List<Long> candidateIds = deckIds.stream().filter(id -> !excluded.contains(id)).toList();
+		if (candidateIds.isEmpty()) return List.of();
+		return legendRepository.findAllById(candidateIds).stream()
+				.filter(l -> l.getStats() != null)
+				.map(l -> {
+					var s = l.getStats();
+					return new CardDto(
+							l.getId(), l.getName(), l.getCountry(), l.getRole(),
+							l.getRarity().name(), l.getEra().getValue(),
+							s.getMatches(), s.getRuns(), s.getBattingAverage(), s.getStrikeRate(),
+							s.getHundreds(), s.getHighestScore(), s.isHighestScoreNotOut(),
+							s.getWickets(), s.getBowlingAverage(), s.getEconomy(), s.getCatches(),
+							s.getBattingRating(), s.getBowlingRating(), s.getFieldingRating(),
+							s.getExperienceRating(), s.getOverallRating());
+				})
+				.toList();
+	}
 }

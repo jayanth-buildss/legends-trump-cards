@@ -1,0 +1,2 @@
+ALTER TABLE legend_stats
+    ADD COLUMN IF NOT EXISTS highest_score_not_out BOOLEAN NOT NULL DEFAULT FALSE;

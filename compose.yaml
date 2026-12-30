@@ -5,8 +5,9 @@ services:
       POSTGRES_DB: legends_trump_cards
       POSTGRES_USER: legends
       POSTGRES_PASSWORD: legends
+    # Override host port with POSTGRES_PORT if another local project (e.g. SquadBoard) uses 5432.
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - legends-postgres:/var/lib/postgresql/data
     healthcheck:

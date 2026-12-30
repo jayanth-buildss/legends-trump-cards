@@ -103,11 +103,15 @@ export function StatBattlePanel({
               </span>
               <span className="stat-btn-right">
                 <strong className={unqualified ? 'is-nq' : ''}>
-                  {formatStatValue(stat.key, youVal)}
+                  {formatStatValue(stat.key, youVal, {
+                    notOut: stat.key === 'highestScore' && Boolean(card.highestScoreNotOut),
+                  })}
                 </strong>
                 {isMatchedReveal && revealedRound && (
                   <small className="stat-vs">
-                    vs {formatStatValue(stat.key, revealedRound.opponentValue)}
+                    vs {formatStatValue(stat.key, revealedRound.opponentValue, {
+                      notOut: stat.key === 'highestScore' && Boolean(revealedRound.opponentCard.highestScoreNotOut),
+                    })}
                   </small>
                 )}
               </span>
