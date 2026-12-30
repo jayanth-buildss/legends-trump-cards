@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
+import './styles/war-theme.css'
 import HomePage from './features/home/HomePage'
 import GameSetupPage from './features/game/GameSetupPage'
 import MatchPage from './features/game/MatchPage'

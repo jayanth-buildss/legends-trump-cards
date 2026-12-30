@@ -19,6 +19,7 @@ import { StatBattlePanel } from './components/StatBattlePanel'
 import { TrumpCard, TrumpCardBack } from './components/TrumpCard'
 import { useMatchController } from './hooks/useMatchController'
 import './styles/match.css'
+import '../../styles/war-theme.css'
 
 function DeckPile({ count, label, variant }: { count: number; label: string; variant: 'you' | 'opp' }) {
   return (
