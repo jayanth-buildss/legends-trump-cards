@@ -1,4 +1,11 @@
-package com.legendstrumpcards.seed;
+package com.legendstrumpcards.seed.application;
+
+import com.legendstrumpcards.seed.domain.CsvSeedValidator;
+import com.legendstrumpcards.seed.domain.Edition;
+import com.legendstrumpcards.seed.domain.SeedDiff;
+import com.legendstrumpcards.seed.domain.SeedRow;
+import com.legendstrumpcards.seed.domain.StatRegistry;
+import com.legendstrumpcards.seed.infrastructure.EditionRepository;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -20,14 +27,14 @@ import com.legendstrumpcards.game.domain.Deck;
 import com.legendstrumpcards.game.domain.DeckCard;
 import com.legendstrumpcards.game.infrastructure.DeckCardRepository;
 import com.legendstrumpcards.game.infrastructure.DeckRepository;
-import com.legendstrumpcards.legend.Legend;
-import com.legendstrumpcards.legend.LegendEra;
-import com.legendstrumpcards.legend.LegendRatings;
-import com.legendstrumpcards.legend.LegendRatingsRepository;
-import com.legendstrumpcards.legend.LegendRepository;
-import com.legendstrumpcards.legend.LegendStats;
-import com.legendstrumpcards.legend.LegendStatsRepository;
-import com.legendstrumpcards.legend.Rarity;
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.domain.LegendEra;
+import com.legendstrumpcards.legend.domain.LegendRatings;
+import com.legendstrumpcards.legend.infrastructure.LegendRatingsRepository;
+import com.legendstrumpcards.legend.infrastructure.LegendRepository;
+import com.legendstrumpcards.legend.domain.LegendStats;
+import com.legendstrumpcards.legend.infrastructure.LegendStatsRepository;
+import com.legendstrumpcards.legend.domain.Rarity;
 
 @Component
 public class SeedImportService {

@@ -1,4 +1,4 @@
-package com.legendstrumpcards.seed;
+package com.legendstrumpcards.seed.domain;
 
 import java.io.IOException;
 import java.io.Reader;

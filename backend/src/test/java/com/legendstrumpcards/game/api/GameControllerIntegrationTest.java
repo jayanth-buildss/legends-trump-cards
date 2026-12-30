@@ -12,8 +12,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import com.legendstrumpcards.TestcontainersConfiguration;
-import com.legendstrumpcards.legend.LegendStats;
-import com.legendstrumpcards.legend.LegendStatsRepository;
+import com.legendstrumpcards.legend.domain.LegendStats;
+import com.legendstrumpcards.legend.infrastructure.LegendStatsRepository;
 import jakarta.persistence.EntityManager;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;

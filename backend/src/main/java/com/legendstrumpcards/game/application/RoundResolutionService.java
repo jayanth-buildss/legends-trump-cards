@@ -27,7 +27,7 @@ import com.legendstrumpcards.game.infrastructure.GameCardRepository;
 import com.legendstrumpcards.game.infrastructure.GamePlayerRepository;
 import com.legendstrumpcards.game.infrastructure.GameRepository;
 import com.legendstrumpcards.game.infrastructure.GameRoundRepository;
-import com.legendstrumpcards.legend.LegendRepository;
+import com.legendstrumpcards.legend.infrastructure.LegendRepository;
 
 @Service
 public class RoundResolutionService {

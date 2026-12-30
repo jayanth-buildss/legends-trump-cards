@@ -1,4 +1,4 @@
-package com.legendstrumpcards.legend;
+package com.legendstrumpcards.legend.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

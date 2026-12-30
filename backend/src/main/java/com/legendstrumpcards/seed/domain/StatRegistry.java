@@ -1,4 +1,7 @@
-package com.legendstrumpcards.seed;
+package com.legendstrumpcards.seed.domain;
+
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.domain.Rarity;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

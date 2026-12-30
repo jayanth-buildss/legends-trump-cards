@@ -1,4 +1,11 @@
-package com.legendstrumpcards.legend;
+package com.legendstrumpcards.legend.api;
+
+import com.legendstrumpcards.legend.application.LegendService;
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.domain.LegendEra;
+import com.legendstrumpcards.legend.domain.Rarity;
+import com.legendstrumpcards.legend.dto.LegendDetailDto;
+import com.legendstrumpcards.legend.dto.LegendSummaryDto;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

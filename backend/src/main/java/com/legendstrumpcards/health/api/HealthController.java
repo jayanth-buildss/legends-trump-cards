@@ -1,4 +1,4 @@
-package com.legendstrumpcards.health.controller;
+package com.legendstrumpcards.health.api;
 
 import java.time.Instant;
 import java.util.Map;

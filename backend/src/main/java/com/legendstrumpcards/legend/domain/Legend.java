@@ -1,4 +1,4 @@
-package com.legendstrumpcards.legend;
+package com.legendstrumpcards.legend.domain;
 
 import java.time.Instant;
 import java.time.LocalDate;

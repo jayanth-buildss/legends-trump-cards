@@ -3,7 +3,7 @@ package com.legendstrumpcards.game.domain;
 import java.math.BigDecimal;
 import java.util.Map;
 
-import com.legendstrumpcards.legend.LegendStats;
+import com.legendstrumpcards.legend.domain.LegendStats;
 
 public enum OdiStat {
 	MATCHES(false),

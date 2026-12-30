@@ -1,4 +1,11 @@
-package com.legendstrumpcards.legend;
+package com.legendstrumpcards.legend.api;
+
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.domain.LegendEra;
+import com.legendstrumpcards.legend.domain.LegendStats;
+import com.legendstrumpcards.legend.domain.Rarity;
+import com.legendstrumpcards.legend.infrastructure.LegendRepository;
+import com.legendstrumpcards.legend.infrastructure.LegendStatsRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

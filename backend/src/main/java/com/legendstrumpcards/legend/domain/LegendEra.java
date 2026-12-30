@@ -1,4 +1,4 @@
-package com.legendstrumpcards.legend;
+package com.legendstrumpcards.legend.domain;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;

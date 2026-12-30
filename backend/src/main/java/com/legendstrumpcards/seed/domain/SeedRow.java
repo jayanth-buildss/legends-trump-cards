@@ -1,4 +1,4 @@
-package com.legendstrumpcards.seed;
+package com.legendstrumpcards.seed.domain;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

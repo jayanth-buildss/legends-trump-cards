@@ -1,4 +1,4 @@
-package com.legendstrumpcards.legend;
+package com.legendstrumpcards.legend.domain;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;

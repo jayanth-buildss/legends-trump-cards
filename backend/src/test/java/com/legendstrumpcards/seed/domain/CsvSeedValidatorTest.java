@@ -1,4 +1,6 @@
-package com.legendstrumpcards.seed;
+package com.legendstrumpcards.seed.domain;
+
+import com.legendstrumpcards.legend.domain.Legend;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

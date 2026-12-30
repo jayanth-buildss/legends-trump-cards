@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Random;
 
 import com.legendstrumpcards.game.dto.CardDto;
-import com.legendstrumpcards.legend.LegendStats;
+import com.legendstrumpcards.legend.domain.LegendStats;
 
 /**
  * Single server-authoritative AI stat selector using pure StatComparator deck percentiles.

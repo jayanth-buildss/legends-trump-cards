@@ -1,4 +1,4 @@
-package com.legendstrumpcards.seed;
+package com.legendstrumpcards.seed.application;
 
 import java.io.IOException;
 

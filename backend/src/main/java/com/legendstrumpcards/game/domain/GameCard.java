@@ -1,7 +1,7 @@
 package com.legendstrumpcards.game.domain;
 
 import jakarta.persistence.*;
-import com.legendstrumpcards.legend.Legend;
+import com.legendstrumpcards.legend.domain.Legend;
 
 @Entity @Table(name="game_cards",uniqueConstraints=@UniqueConstraint(columnNames={"game_id","player_id","deck_position"}))
 public class GameCard {

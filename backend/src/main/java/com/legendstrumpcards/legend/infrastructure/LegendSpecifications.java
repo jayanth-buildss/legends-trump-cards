@@ -1,4 +1,8 @@
-package com.legendstrumpcards.legend;
+package com.legendstrumpcards.legend.infrastructure;
+
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.domain.LegendEra;
+import com.legendstrumpcards.legend.domain.Rarity;
 
 import org.springframework.data.jpa.domain.Specification;
 

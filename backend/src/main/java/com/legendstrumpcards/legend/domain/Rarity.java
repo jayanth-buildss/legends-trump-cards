@@ -1,4 +1,4 @@
-package com.legendstrumpcards.legend;
+package com.legendstrumpcards.legend.domain;
 
 public enum Rarity {
 	CLASSIC,

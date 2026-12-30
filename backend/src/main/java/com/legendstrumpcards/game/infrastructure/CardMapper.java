@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 
 import com.legendstrumpcards.game.domain.GameCard;
 import com.legendstrumpcards.game.dto.CardDto;
-import com.legendstrumpcards.legend.Legend;
-import com.legendstrumpcards.legend.LegendStats;
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.domain.LegendStats;
 
 @Component
 public class CardMapper {
