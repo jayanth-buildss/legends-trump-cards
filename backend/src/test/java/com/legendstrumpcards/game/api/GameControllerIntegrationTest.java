@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import com.legendstrumpcards.TestcontainersConfiguration;
+import jakarta.persistence.EntityManager;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -28,6 +29,9 @@ class GameControllerIntegrationTest {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+
+	@Autowired
+	private EntityManager entityManager;
 
 	private Long deckId;
 
@@ -132,6 +136,7 @@ class GameControllerIntegrationTest {
 				bowling_average = 100, economy = 100, catches = 100, batting_rating = 100,
 				bowling_rating = 100, fielding_rating = 100, experience_rating = 100, overall_rating = 100
 				""");
+		entityManager.clear();
 		mockMvc.perform(post("/api/games")
 						.contentType("application/json")
 						.content("{\"deck\":\"TEST_CORE\",\"cardsEach\":5,\"difficulty\":\"MEDIUM\",\"displayName\":\"Tester\"}"))
@@ -169,6 +174,7 @@ class GameControllerIntegrationTest {
 					ORDER BY gc.deck_position LIMIT 1
 				)
 				""", gameId, opponentId);
+		entityManager.clear();
 
 		mockMvc.perform(post("/api/games/{gameId}/rounds/2/pick", gameId)
 						.header("Idempotency-Key", "win-round")
