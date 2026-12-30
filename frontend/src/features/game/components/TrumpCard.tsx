@@ -6,6 +6,7 @@ import {
   getJerseyNumber,
   getRarityTheme,
 } from '../../shared/format/cardTheme'
+import { CrossedBatsIcon } from './BattlefieldDecor'
 
 type TrumpCardProps = {
   card: Card
@@ -44,7 +45,7 @@ export function TrumpCard({ card, side, highlight = null, compact = false }: Tru
           <header className="tc-head">
             <div className="tc-ovr-block">
               <strong className="tc-ovr">{overall}</strong>
-              <span className="tc-ovr-label">RATING</span>
+              <span className="tc-ovr-label">OVERALL</span>
             </div>
             <div className="tc-badges">
               <span className="tc-rarity-badge">{rarity.label}</span>
@@ -90,11 +91,7 @@ export function TrumpCardBack({ deckCount, tiePotCount, thinking = false, diffic
         <div className="tc-back-inner">
           <div className="tc-back-pattern" aria-hidden="true" />
           <div className="tc-emblem" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
-              <path d="M32 4L56 16V34C56 47.5 45.4 56.5 32 60C18.6 56.5 8 47.5 8 34V16L32 4Z" stroke="currentColor" strokeWidth="2.5" />
-              <path d="M22 42L40 18" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
-              <circle cx="42" cy="40" r="6" fill="currentColor" />
-            </svg>
+            <CrossedBatsIcon size={44} />
           </div>
           <span className="tc-back-title">LEGENDS</span>
           <span className="tc-back-sub">2026 ODI</span>

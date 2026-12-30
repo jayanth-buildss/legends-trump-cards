@@ -222,7 +222,7 @@ export default function MatchPage() {
         <aside className="bf-history-panel" aria-label="Battle history">
           <div className="history-card-head">
             <strong>Battle History</strong>
-            <span>{history.length} rounds</span>
+            <span>{history.length} {history.length === 1 ? 'round' : 'rounds'}</span>
           </div>
           {history.length === 0 ? (
             <p className="history-empty">Resolved rounds appear here.</p>
