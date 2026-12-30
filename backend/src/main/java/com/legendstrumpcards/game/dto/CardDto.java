@@ -17,5 +17,10 @@ public record CardDto(
 		Integer wickets,
 		BigDecimal bowlingAverage,
 		BigDecimal economy,
-		Integer catches) {
+		Integer catches,
+		Integer battingRating,
+		Integer bowlingRating,
+		Integer fieldingRating,
+		Integer experienceRating,
+		Integer overallRating) {
 }

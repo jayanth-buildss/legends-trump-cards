@@ -37,14 +37,23 @@ public final class ComputerOpponent {
 
 	private static OdiStat strongest(LegendStats card, List<OdiStat> stats) {
 		OdiStat strongest = stats.get(0);
-		java.math.BigDecimal strongestValue = OdiStat.MATCHES.valueFrom(card);
+		Integer strongestRating = ratingFor(strongest, card);
 		for (OdiStat stat : stats) {
-			java.math.BigDecimal value = stat.valueFrom(card);
-			if (value != null && value.compareTo(strongestValue) > 0) {
+			Integer rating = ratingFor(stat, card);
+			if (rating != null && (strongestRating == null || rating > strongestRating)) {
 				strongest = stat;
-				strongestValue = value;
+				strongestRating = rating;
 			}
 		}
 		return strongest;
+	}
+
+	private static Integer ratingFor(OdiStat stat, LegendStats card) {
+		return switch (stat) {
+			case MATCHES, RUNS, BATTING_AVERAGE, STRIKE_RATE,
+					HUNDREDS, HIGHEST_SCORE -> card.getBattingRating();
+			case WICKETS, BOWLING_AVERAGE, ECONOMY -> card.getBowlingRating();
+			case CATCHES -> card.getFieldingRating();
+		};
 	}
 }

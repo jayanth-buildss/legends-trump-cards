@@ -34,4 +34,24 @@ class ComputerOpponentTest {
 		assertNotNull(ComputerOpponent.select("MEDIUM", stats, 102));
 		assertNotNull(ComputerOpponent.select("HARD", stats, 103));
 	}
+
+	@Test
+	void nullBowlingStatsAreSafe() {
+		Legend legend = new Legend(
+				"Null Bowling Player",
+				"Test",
+			"Batter",
+				LegendEra.ERA_2000S,
+				Rarity.CLASSIC,
+				null,
+				null,
+				null,
+				true);
+		LegendStats stats = new LegendStats(
+				legend, 50, 2000, new BigDecimal("40.00"), new BigDecimal("80.00"),
+				2, 120, 0, null, null,
+				20, 75, 20, 70, 60, 72);
+
+		assertNotNull(ComputerOpponent.select("HARD", stats, 104));
+	}
 }

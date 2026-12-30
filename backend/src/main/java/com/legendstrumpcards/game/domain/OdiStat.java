@@ -28,6 +28,15 @@ public enum OdiStat {
 	}
 
 	public static StatComparator.Result compare(OdiStat stat, BigDecimal left, BigDecimal right) {
+		if (left == null && right == null) {
+			return StatComparator.Result.TIE;
+		}
+		if (left == null) {
+			return StatComparator.Result.RIGHT;
+		}
+		if (right == null) {
+			return StatComparator.Result.LEFT;
+		}
 		int comparison = left.compareTo(right);
 		if (comparison == 0) {
 			return StatComparator.Result.TIE;
