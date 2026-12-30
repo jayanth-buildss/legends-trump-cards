@@ -1,4 +1,5 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { CrossedBatsIcon } from '../../game/components/BattlefieldDecor'
 
 export function TopBar() {
   const navigate = useNavigate()
@@ -21,11 +22,7 @@ export function TopBar() {
       <div className="topbar-inner">
         <button type="button" className="brand-link" onClick={() => navigate('/')} aria-label="Legends Trump Cards Home">
           <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
-              <path d="M16 3L27 8V17C27 23.2 22.3 27.6 16 29C9.7 27.6 5 23.2 5 17V8L16 3Z" stroke="#f5cb6c" strokeWidth="1.9" fill="#182742" />
-              <path d="M11 21L21 10" stroke="#fde68a" strokeWidth="2.3" strokeLinecap="round" />
-              <circle cx="20.5" cy="19.5" r="2.4" fill="#f97316" />
-            </svg>
+            <CrossedBatsIcon size={24} />
           </span>
           <span className="brand-text">
             <strong>LEGENDS</strong>

@@ -28,6 +28,12 @@ class StatRegistryTest {
 				"BOWLER", "2020S", 94, 111, "8.53", "64.16", 0, 20, true, 156, "23.93", "4.61", 19)));
 		assertEquals(54, StatRegistry.overallRating(row("hardik-pandya-india", "Hardik Pandya", "India",
 				"ALL_ROUNDER", "2020S", 94, 1904, "32.82", "110.89", 0, 92, true, 91, "35.50", "5.60", 35)));
+		assertEquals(80, StatRegistry.overallRating(row("mahela-jayawardene-sri-lanka", "Mahela Jayawardene", "Sri Lanka",
+				"BATTER", "2010S", 448, 12650, "33.37", "78.96", 19, 144, false, 8, "70.37", "5.70", 218)));
+		assertEquals(71, StatRegistry.overallRating(row("shane-watson-australia", "Shane Watson", "Australia",
+				"ALL_ROUNDER", "2010S", 190, 5757, "40.54", "90.44", 9, 185, true, 168, "31.79", "4.95", 64)));
+		assertEquals(64, StatRegistry.overallRating(row("shubman-gill-india", "Shubman Gill", "India",
+				"BATTER", "2020S", 76, 3976, "64.12", "102.87", 12, 223, true, 0, null, null, 42)));
 	}
 
 	@Test

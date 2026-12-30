@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { CrossedBatsIcon } from '../game/components/BattlefieldDecor'
 
 export default function HomePage() {
   const navigate = useNavigate()
@@ -58,15 +59,12 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Purely decorative vector card fan — no invented player ratings or stats */}
+        {/* Ornate Legends Card-Back Fan (original vector shield + crossed bats emblem) */}
         <div className="hero-fan" aria-hidden="true">
           <div className="fan-card fc-left">
             <span className="fan-card-badge">Rare</span>
             <div className="fan-card-emblem">
-              <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
-                <path d="M24 4L42 12V25C42 35.5 34.4 42.2 24 45C13.6 42.2 6 35.5 6 25V12L24 4Z" stroke="currentColor" strokeWidth="2.5" />
-                <path d="M16 32L31 14" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-              </svg>
+              <CrossedBatsIcon size={44} />
             </div>
             <div className="fan-card-foot">
               <strong>Legends</strong>
@@ -77,11 +75,7 @@ export default function HomePage() {
           <div className="fan-card fc-center">
             <span className="fan-card-badge">Legend</span>
             <div className="fan-card-emblem">
-              <svg viewBox="0 0 48 48" width="42" height="42" fill="none">
-                <circle cx="24" cy="24" r="16" stroke="#fde047" strokeWidth="2.5" />
-                <path d="M16 31L30 15" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" />
-                <circle cx="31" cy="30" r="4" fill="#fde047" />
-              </svg>
+              <CrossedBatsIcon size={50} />
             </div>
             <div className="fan-card-foot">
               <strong>Legends</strong>
@@ -92,9 +86,7 @@ export default function HomePage() {
           <div className="fan-card fc-right">
             <span className="fan-card-badge">Epic</span>
             <div className="fan-card-emblem">
-              <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
-                <polygon points="24,6 29,18 42,19 32,27 35,40 24,33 13,40 16,27 6,19 19,18" stroke="#e9d5ff" strokeWidth="2.3" />
-              </svg>
+              <CrossedBatsIcon size={44} />
             </div>
             <div className="fan-card-foot">
               <strong>Trump Card</strong>
