@@ -830,3 +830,21 @@
   .brand-mark { width: 32px; height: 32px; }
   .brand-text strong { font-size: 14.5px; }
 }
+
+.site-footer {
+  padding: 14px 16px 18px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(212, 162, 76, 0.22);
+  background: rgba(4, 7, 18, 0.65);
+}
+.site-footer .footer-heart {
+  color: #ef4444;
+  margin: 0 2px;
+}
+.app-frame:has(.battlefield-page) .site-footer {
+  display: none;
+}

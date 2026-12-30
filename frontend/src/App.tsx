@@ -28,6 +28,9 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
+        <footer className="site-footer">
+          Built with <span className="footer-heart" aria-label="love">♥</span> by J — a boy who grew up loving cricket trump cards.
+        </footer>
       </div>
     </BrowserRouter>
   )
