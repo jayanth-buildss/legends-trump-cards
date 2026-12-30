@@ -15,6 +15,7 @@ public record RoomLobbyDto(
 		String deckCode,
 		String difficulty,
 		List<RoomPlayerDto> players,
+		String viewerRole,
 		UUID currentTurnPlayerId,
 		boolean currentTurnIsViewer,
 		int callerCardCount,

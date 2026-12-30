@@ -8,4 +8,5 @@ public record RoomPlayerDto(
 		String role,
 		boolean ready,
 		String connectionStatus,
-		boolean isCaller) {}
+		boolean isCaller,
+		boolean currentPlayer) {}
