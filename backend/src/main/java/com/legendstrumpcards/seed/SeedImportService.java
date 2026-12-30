@@ -149,28 +149,11 @@ public class SeedImportService {
 	}
 
 	private void seedDecks(List<SeedRow> all) {
-		Deck core = ensureDeck("LEGEND_CORE", "Legend Core", "The 60-player core collection");
-		Deck era = ensureDeck("ERA_STARS", "Era Stars", "The 60-player era stars collection");
-		Deck all2026 = ensureDeck("ALL_2026_ODI", "All 2026 ODI", "Complete 2026 ODI edition catalog");
-		metadata("LEGEND_CORE", "data/seed/legend-core-60.csv");
-		metadata("ERA_STARS", "data/seed/era-stars-60.csv");
-		metadata("ALL_2026_ODI", null);
-		// Membership is derived from source file names in a second pass for exact deck contents.
-		for (String file : FILES) {
-			try {
-				byte[] bytes = new ClassPathResource(file).getContentAsByteArray();
-				List<SeedRow> rows = validator.parse(new StringReader(new String(bytes, StandardCharsets.UTF_8)));
-				Deck deck = file.contains("legend-core") ? core : era;
-				int sort = 0;
-				for (SeedRow r : rows) {
-					Legend legend = legendRepository.findByExternalId(r.externalId()).orElseThrow();
-					deckCardRepository.save(new DeckCard(deck, legend, sort++));
-				}
-			} catch (IOException e) { throw new IllegalStateException(e); }
-		}
-		for (SeedRow r : all) {
-			Legend legend = legendRepository.findByExternalId(r.externalId()).orElseThrow();
-			deckCardRepository.save(new DeckCard(all2026, legend, all.indexOf(r)));
+		Deck legends = ensureDeck("LEGENDS", "Legends", "Unified 2026 ODI Edition legends deck");
+		metadata("LEGENDS", null);
+		for (int i = 0; i < all.size(); i++) {
+			Legend legend = legendRepository.findByExternalId(all.get(i).externalId()).orElseThrow();
+			deckCardRepository.save(new DeckCard(legends, legend, i));
 		}
 	}
 

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../shared/api/client'
 import { EmptyState, ErrorState, Loading } from '../shared/components/Status'
 import {
-  formatEraBadge,
   formatRoleLabel,
   getCountryAccent,
   getInitials,
@@ -16,7 +15,6 @@ type Legend = {
   name: string
   country: string
   role: string
-  era: string
   rarity: string
   imageUrl: string | null
   statsAsOf?: string | null
@@ -53,7 +51,6 @@ export default function CollectionPage() {
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('')
   const [rarity, setRarity] = useState('')
-  const [era, setEra] = useState('')
 
   const [selected, setSelected] = useState<LegendDetail | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
@@ -62,17 +59,16 @@ export default function CollectionPage() {
   const load = useCallback(async (silent = false) => {
     if (!silent) setError('')
     try {
-      const params = new URLSearchParams({ size: '100', sort: 'name' })
+      const params = new URLSearchParams({ size: '120', sort: 'name' })
       if (search.trim()) params.set('search', search.trim())
       if (role) params.set('role', role)
       if (rarity) params.set('rarity', rarity)
-      if (era) params.set('era', era)
       const page = await apiFetch<{ content: Legend[] }>(`/api/legends?${params}`)
       setItems(page.content)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load collection')
     }
-  }, [era, rarity, role, search])
+  }, [rarity, role, search])
 
   useEffect(() => {
     let active = true
@@ -88,7 +84,6 @@ export default function CollectionPage() {
     setSearch('')
     setRole('')
     setRarity('')
-    setEra('')
   }
 
   async function openDetail(id: number) {
@@ -140,14 +135,6 @@ export default function CollectionPage() {
           <option value="EPIC">Epic</option>
           <option value="LEGEND">Legend</option>
         </select>
-        <select className="field-select" aria-label="Filter by era" value={era} onChange={e => setEra(e.target.value)}>
-          <option value="">All Eras</option>
-          <option value="2000S">2000s</option>
-          <option value="2010S">2010s</option>
-          <option value="2020S">2020s</option>
-          <option value="CULT_HERO">Cult Hero</option>
-          <option value="RISING_STAR">Rising Star</option>
-        </select>
         <button type="submit" className="text-button">Apply</button>
         <button type="button" className="btn btn-ghost" style={{ minHeight: 40, padding: '0 10px', fontSize: 12 }} onClick={resetFilters}>
           Reset
@@ -180,7 +167,6 @@ export default function CollectionPage() {
                 <div className="col-card-inner">
                   <div className="col-card-top">
                     <span className="col-rarity-pill">{item.rarity}</span>
-                    <span className="col-era-pill">{formatEraBadge(item.era)}</span>
                   </div>
 
                   <div className="col-crest-row">
@@ -221,7 +207,7 @@ export default function CollectionPage() {
           <div className="modal-card" onClick={e => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <p className="eyebrow">{selected ? `${selected.rarity} · ${formatEraBadge(selected.era)}` : 'Legend'}</p>
+                <p className="eyebrow">{selected ? selected.rarity : 'Legend'}</p>
                 <h2 style={{ margin: 0, fontSize: 22, fontWeight: 900 }}>
                   {selected?.name ?? (detailLoading ? 'Loading…' : 'Unavailable')}
                 </h2>
