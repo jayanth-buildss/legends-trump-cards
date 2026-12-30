@@ -82,7 +82,8 @@ export default function RoomLobbyPage() {
 
   const host = room.players.find(player => player.role === 'HOST')
   const guest = room.players.find(player => player.role === 'GUEST')
-  const isHost = host?.currentPlayer === true
+  const isHost = room.viewerRole === 'HOST' || host?.currentPlayer === true || host?.isCaller === true
+  const canStart = isHost && Boolean(guest) && (room.status === 'READY' || room.status === 'WAITING')
 
   return (
     <main className="page-container">
@@ -151,13 +152,12 @@ export default function RoomLobbyPage() {
           <div className="surface-card lobby-card">
             <strong style={{ fontSize: 16 }}>Match Settings</strong>
             <dl className="summary-list">
-              <div className="summary-row"><dt>Deck</dt><dd>{room.deckCode}</dd></div>
               <div className="summary-row"><dt>Cards each</dt><dd>{room.cardsEach}</dd></div>
               <div className="summary-row"><dt>Status</dt><dd>{room.status}</dd></div>
             </dl>
 
             {isHost ? (
-              <button type="button" className="btn btn-teal btn-block" disabled={starting || !guest} onClick={() => void start()}>
+              <button type="button" className="btn btn-teal btn-block" disabled={starting || !canStart} onClick={() => void start()}>
                 {starting ? 'Starting…' : guest ? 'Start Match →' : 'Waiting for guest to join…'}
               </button>
             ) : (

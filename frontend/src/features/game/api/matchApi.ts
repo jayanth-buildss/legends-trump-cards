@@ -19,9 +19,9 @@ export async function fetchMatchState(gameId: string, roomCode: string): Promise
     const lobby = await apiFetch<RoomLobby>(`/api/rooms/${roomCode}`, {
       headers: { 'X-Guest-Token': token },
     })
-    const me = lobby.players.find(p => p.currentPlayer)
-    const opp = lobby.players.find(p => !p.currentPlayer)
-    const viewerIsGuest = me?.role === 'GUEST'
+    const me = lobby.players.find(p => p.currentPlayer === true || p.isCaller === true)
+    const opp = lobby.players.find(p => p !== me)
+    const viewerIsGuest = (lobby.viewerRole ?? me?.role) === 'GUEST'
     const lastRound = normalizeRoundForViewer(lobby.lastRound, viewerIsGuest)
     const isCompleted = lobby.status === 'COMPLETED'
     const youWonMatch = isCompleted

@@ -8,9 +8,11 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   }
   const method = (init?.method ?? 'GET').toUpperCase()
   const url = `${API_BASE_URL}${path}`
+  const tokenScope = headers.get('X-Guest-Token') ?? ''
+  const dedupeKey = tokenScope ? `${url}::${tokenScope}` : url
 
   if (method === 'GET' && init?.body == null) {
-    const existing = inFlightGetRequests.get(url)
+    const existing = inFlightGetRequests.get(dedupeKey)
     if (existing) {
       return existing as Promise<T>
     }
@@ -41,13 +43,13 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   })()
 
   if (method === 'GET' && init?.body == null) {
-    inFlightGetRequests.set(url, request)
+    inFlightGetRequests.set(dedupeKey, request)
     void request.then(
       () => {
-        if (inFlightGetRequests.get(url) === request) inFlightGetRequests.delete(url)
+        if (inFlightGetRequests.get(dedupeKey) === request) inFlightGetRequests.delete(dedupeKey)
       },
       () => {
-        if (inFlightGetRequests.get(url) === request) inFlightGetRequests.delete(url)
+        if (inFlightGetRequests.get(dedupeKey) === request) inFlightGetRequests.delete(dedupeKey)
       },
     )
   }
