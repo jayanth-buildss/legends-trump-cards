@@ -55,4 +55,13 @@ public class GameController {
 			@Valid @RequestBody RoundPickRequest request) {
 		return gameService.pick(gameId, roundNumber, idempotencyKey, request.stat());
 	}
+
+	@PostMapping("/{gameId}/rounds/{roundNumber}/computer-turn")
+	@Operation(summary = "Resolve one round when it is the computer's turn to call")
+	public RoundPickResponseDto computerTurn(
+			@PathVariable UUID gameId,
+			@PathVariable int roundNumber,
+			@RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+		return gameService.computerTurn(gameId, roundNumber, idempotencyKey);
+	}
 }

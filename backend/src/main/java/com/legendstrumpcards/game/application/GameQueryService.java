@@ -78,7 +78,7 @@ public class GameQueryService {
 		return new RoundDto(r.getRoundNumber(),r.getPickedStat(),
 				callerIsHuman?r.getPlayerValue():r.getOpponentValue(),
 				callerIsHuman?r.getOpponentValue():r.getPlayerValue(),
-				humanCard,opponentCard,winnerId,winnerIsHuman,
+				humanCard,opponentCard,callerIsHuman,winnerId,winnerIsHuman,
 				r.isTie(),r.getCardsTransferred());
 	}
 }

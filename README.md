@@ -149,3 +149,11 @@ The room API supports Server-Sent Events at `GET /api/rooms/{roomCode}/events` w
 - Use Flyway migrations for schema changes.
 - Add focused unit or integration tests for every behavior change.
 - Run backend tests and frontend build before opening or merging a PR.
+
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md) — system diagram, modules, solo/room flows, and data model
+- [docs/game-rules.md](docs/game-rules.md) — ODI stats, direction, tie pot, AI tiers, and Rating Formula `v1.0`
+- [docs/data-sync.md](docs/data-sync.md) — CSV seed importer, `external_id`, editions, and verification gate
+- [docs/debugging.md](docs/debugging.md) — common errors (`409`, CORS, stale classpath, stale reveal), DB checks
+- [docs/contributing.md](docs/contributing.md) — branching, commits, formatting, tests, and CI

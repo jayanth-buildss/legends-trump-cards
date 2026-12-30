@@ -10,6 +10,7 @@ public record RoundDto(
 		BigDecimal opponentValue,
 		CardDto humanCard,
 		CardDto opponentCard,
+		boolean callerIsHuman,
 		UUID winnerPlayerId,
 		Boolean winnerIsHuman,
 		boolean tie,

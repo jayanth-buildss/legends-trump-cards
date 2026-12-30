@@ -16,6 +16,6 @@ public final class RoomLobbyRoundMapper {
 		Boolean winnerIsHuman=winnerId==null?null:winnerId.equals(human.getId());
 		return new RoundDto(r.getRoundNumber(),r.getPickedStat(),callerIsHuman?r.getPlayerValue():r.getOpponentValue(),
 				callerIsHuman?r.getOpponentValue():r.getPlayerValue(),humanCard,opponentCard,
-				winnerId,winnerIsHuman,r.isTie(),r.getCardsTransferred());
+				callerIsHuman,winnerId,winnerIsHuman,r.isTie(),r.getCardsTransferred());
 	}
 }

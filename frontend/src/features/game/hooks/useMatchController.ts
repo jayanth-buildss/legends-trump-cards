@@ -2,9 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Card, GameState, Round } from '../../shared/api/types'
 import { ODI_STATS, type StatKey } from '../../shared/format/stats'
-import { fetchMatchState, requestRoomRematch, submitRoundPick } from '../api/matchApi'
+import {
+  fetchMatchState,
+  requestRoomRematch,
+  submitComputerTurn,
+  submitRoundPick,
+} from '../api/matchApi'
+import { normalizeRoundForViewer, selectMatchView, type MatchPhase } from '../matchState'
 
-export type BattlePhase = 'idle' | 'colliding' | 'revealing' | 'settled'
+export type { MatchPhase }
 
 export function useMatchController(gameId: string | undefined, roomCode: string) {
   const navigate = useNavigate()
@@ -14,20 +20,26 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
   const [yourName, setYourName] = useState('You')
   const [opponentName, setOpponentName] = useState('Opponent')
   const [opponentConnected, setOpponentConnected] = useState(true)
-  const [youAreCaller, setYouAreCaller] = useState(true)
+  const [youAreCaller, setYouAreCaller] = useState(false)
   const [youWonMatch, setYouWonMatch] = useState<boolean | null>(null)
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [pickingStat, setPickingStat] = useState<StatKey | null>(null)
-  const [phase, setPhase] = useState<BattlePhase>('idle')
-  const [displayRound, setDisplayRound] = useState<Round | null>(null)
+  const [phase, setPhase] = useState<MatchPhase>('playing')
+  const [revealedRound, setRevealedRound] = useState<Round | null>(null)
   const [history, setHistory] = useState<Round[]>([])
   const [streak, setStreak] = useState(0)
   const [rematchBusy, setRematchBusy] = useState(false)
 
-  const inFlightPickRef = useRef(false)
+  const inFlightRef = useRef(false)
+  const viewerIsGuestRef = useRef(false)
+  const phaseRef = useRef<MatchPhase>('playing')
   const timersRef = useRef<number[]>([])
+
+  useEffect(() => {
+    phaseRef.current = phase
+  }, [phase])
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) window.clearTimeout(id)
@@ -49,15 +61,20 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     if (!silent) setError('')
     try {
       const normalized = await fetchMatchState(gameId, roomCode)
+      viewerIsGuestRef.current = normalized.viewerIsGuest
       setGame(normalized.game)
       setYourName(normalized.yourName)
       setOpponentName(normalized.opponentName)
       setOpponentConnected(normalized.opponentConnected)
       setYouAreCaller(normalized.youAreCaller)
       setYouWonMatch(normalized.youWonMatch)
+
       if (normalized.game.lastRound) {
         appendHistory(normalized.game.lastRound)
-        setDisplayRound(prev => prev ?? normalized.game.lastRound)
+      }
+      // On fresh load or reload, never leave a previous round bleeding into the active card.
+      if (phaseRef.current === 'playing') {
+        setRevealedRound(null)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load the match')
@@ -72,24 +89,55 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     return () => { active = false }
   }, [load])
 
-  // Keep friend rooms in sync via short polling
+  // Poll friend rooms when playing and not mid-pick
   useEffect(() => {
     if (!roomMode || !game || game.status === 'COMPLETED') return
     const interval = window.setInterval(() => {
-      if (!inFlightPickRef.current) {
+      if (!inFlightRef.current && phaseRef.current === 'playing') {
         void load(true)
       }
     }, 2500)
     return () => window.clearInterval(interval)
   }, [game, load, roomMode])
 
-  const pick = useCallback(async (statKey: StatKey) => {
-    if (!game || !game.humanTopCard || inFlightPickRef.current || game.status === 'COMPLETED') return
-    if (!youAreCaller) return
+  const applyResolvedRound = useCallback((result: { game: GameState; round: Round }, viewerIsGuest: boolean) => {
+    const normalizedRound = normalizeRoundForViewer(result.round, viewerIsGuest)
+    const revealDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 40 : 280
 
-    inFlightPickRef.current = true
+    const t1 = window.setTimeout(() => {
+      setGame(result.game)
+      setRevealedRound(normalizedRound)
+      appendHistory(normalizedRound)
+      if (result.game.callerIsViewer !== undefined) {
+        setYouAreCaller(result.game.callerIsViewer && result.game.status === 'PLAYING')
+      }
+      if (result.game.status === 'COMPLETED') {
+        const won = result.game.winnerIsViewer
+          ?? (result.game.humanCardCount > result.game.opponentCardCount
+            ? true
+            : result.game.humanCardCount < result.game.opponentCardCount ? false : null)
+        setYouWonMatch(won)
+      }
+      setStreak(prev => {
+        if (!normalizedRound || normalizedRound.tie) return prev
+        return normalizedRound.winnerIsHuman === true ? prev + 1 : 0
+      })
+      setPhase('revealed')
+      setPickingStat(null)
+      inFlightRef.current = false
+    }, revealDelay)
+
+    timersRef.current.push(t1)
+  }, [appendHistory])
+
+  const pick = useCallback(async (statKey: StatKey) => {
+    if (!game || !game.humanTopCard || inFlightRef.current || game.status === 'COMPLETED') return
+    if (phaseRef.current !== 'playing' || !youAreCaller) return
+
+    inFlightRef.current = true
     setPickingStat(statKey)
     setError('')
+    setRevealedRound(null)
     setPhase('colliding')
     clearTimers()
 
@@ -103,56 +151,66 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
         statKey,
         idempotencyKey,
       })
-
-      const revealDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 40 : 280
-      const settleDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 80 : 1200
-
-      const t1 = window.setTimeout(() => {
-        setDisplayRound(result.round)
-        appendHistory(result.round)
-        setPhase('revealing')
-        setStreak(prev => {
-          if (result.round.tie) return prev
-          return result.round.winnerIsHuman === true ? prev + 1 : 0
-        })
-      }, revealDelay)
-
-      const t2 = window.setTimeout(() => {
-        setGame(result.game)
-        if (result.game.callerIsViewer !== undefined) {
-          setYouAreCaller(result.game.callerIsViewer)
-        }
-        if (result.game.status === 'COMPLETED') {
-          const won = result.game.winnerIsViewer
-            ?? (result.game.humanCardCount > result.game.opponentCardCount
-              ? true
-              : result.game.humanCardCount < result.game.opponentCardCount ? false : null)
-          setYouWonMatch(won)
-        }
-        setPhase('settled')
-        setPickingStat(null)
-        inFlightPickRef.current = false
-        if (roomMode) {
-          void load(true)
-        }
-      }, settleDelay)
-
-      timersRef.current.push(t1, t2)
+      applyResolvedRound(result, viewerIsGuestRef.current)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not submit your stat pick')
-      setPhase('idle')
+      setPhase('playing')
       setPickingStat(null)
-      inFlightPickRef.current = false
+      inFlightRef.current = false
+      void load(true)
     }
-  }, [appendHistory, clearTimers, game, load, roomCode, roomMode, youAreCaller])
+  }, [applyResolvedRound, clearTimers, game, load, roomCode, youAreCaller])
 
-  // Keyboard shortcuts 1–9, 0 for calling stats
+  const triggerComputerTurn = useCallback(async () => {
+    if (!game || roomMode || inFlightRef.current || game.status === 'COMPLETED') return
+    if (phaseRef.current !== 'playing' || youAreCaller) return
+
+    inFlightRef.current = true
+    setError('')
+    setRevealedRound(null)
+    setPhase('colliding')
+    clearTimers()
+
+    try {
+      const roundNumber = (game.lastRound?.roundNumber ?? 0) + 1
+      const idempotencyKey = `${game.gameId}-r${roundNumber}-cpu`
+      const result = await submitComputerTurn({
+        gameId: game.gameId,
+        roundNumber,
+        idempotencyKey,
+      })
+      applyResolvedRound(result, false)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resolve computer turn')
+      setPhase('playing')
+      inFlightRef.current = false
+      void load(true)
+    }
+  }, [applyResolvedRound, clearTimers, game, load, roomMode, youAreCaller])
+
+  const nextRound = useCallback(() => {
+    clearTimers()
+    setRevealedRound(null)
+    setPickingStat(null)
+    setPhase('playing')
+    if (roomMode) {
+      void load(true)
+    }
+  }, [clearTimers, load, roomMode])
+
+  // Keyboard shortcuts: 1–9, 0 to call stat; Enter/Space to advance reveal
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
       if (target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)) return
-      if (!game || game.status === 'COMPLETED' || !youAreCaller || inFlightPickRef.current) return
+
+      if (phaseRef.current === 'revealed' && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault()
+        nextRound()
+        return
+      }
+      if (!game || game.status === 'COMPLETED' || !youAreCaller || phaseRef.current !== 'playing' || inFlightRef.current) return
       if (!/^[0-9]$/.test(event.key)) return
       const idx = event.key === '0' ? 9 : Number(event.key) - 1
       const stat = ODI_STATS[idx]
@@ -163,7 +221,7 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [game, pick, youAreCaller])
+  }, [game, nextRound, pick, youAreCaller])
 
   const rematch = useCallback(async () => {
     if (roomMode) {
@@ -183,6 +241,11 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     }
   }, [navigate, roomCode, roomMode])
 
+  const view = useMemo(() => {
+    if (!game) return null
+    return selectMatchView(game, phase, revealedRound)
+  }, [game, phase, revealedRound])
+
   const bestCard = useMemo<Card | null>(() => {
     const cards: Card[] = []
     if (game?.humanTopCard) cards.push(game.humanTopCard)
@@ -199,6 +262,7 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
 
   return {
     game,
+    view,
     roomMode,
     yourName,
     opponentName,
@@ -209,7 +273,6 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     error,
     pickingStat,
     phase,
-    displayRound,
     history,
     streak,
     rematchBusy,
@@ -217,6 +280,8 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     biggestWin,
     load,
     pick,
+    triggerComputerTurn,
+    nextRound,
     rematch,
   }
 }
