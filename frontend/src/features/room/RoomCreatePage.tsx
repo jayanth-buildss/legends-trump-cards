@@ -42,13 +42,17 @@ export default function RoomCreatePage() {
         <label>Display name<input value={displayName} onChange={e => setDisplayName(e.target.value)} maxLength={80} required /></label>
         <fieldset><legend>Cards each</legend><div className="segmented">
           {[5, 10, 15, 25, 50].map(value => <label key={value}>
-            <input type="radio" name="cards" checked={cardsEach === value} onChange={() => setCardsEach(value)} /><span>{value}</span>
+            <input type="radio" name="cards" checked={cardsEach === value} onChange={() => {
+              setCardsEach(value)
+              if (value === 50) setDeckCode('ALL_2026_ODI')
+            }} /><span>{value}</span>
           </label>)}
         </div></fieldset>
         <label>Deck
           <select value={deckCode} onChange={event => setDeckCode(event.target.value)}>
             <option value="LEGEND_CORE">Legend Core</option>
-            <option value="ALL_LEGENDS">All Legends</option>
+            <option value="ERA_STARS">Era Stars</option>
+            <option value="ALL_2026_ODI">All 2026 ODI</option>
           </select>
         </label>
         {error && <p className="inline-error" role="alert">{error}</p>}

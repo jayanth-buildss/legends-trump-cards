@@ -16,6 +16,7 @@ import com.legendstrumpcards.game.domain.Deck;
 import com.legendstrumpcards.game.domain.Game;
 import com.legendstrumpcards.game.domain.GameCard;
 import com.legendstrumpcards.game.domain.GamePlayer;
+import com.legendstrumpcards.game.application.DeckEligibilityService;
 import com.legendstrumpcards.game.dto.CardDto;
 import com.legendstrumpcards.game.dto.RoundPickResponseDto;
 import com.legendstrumpcards.game.infrastructure.CardMapper;
@@ -48,6 +49,7 @@ public class RoomService {
 	private final FixedWindowRateLimiter rateLimiter;
 	private final RoomSseRegistry sseRegistry;
 	private final RoomRoundService roundService;
+	private final DeckEligibilityService eligibilityService;
 
 	public RoomService(RoomRepository roomRepository,RoomPlayerRepository roomPlayerRepository,
 			DeckRepository deckRepository,DeckCardRepository deckCardRepository,
@@ -55,11 +57,13 @@ public class RoomService {
 			GameCardRepository gameCardRepository,LegendRepository legendRepository,
 			GameRoundRepository roundRepository,CardMapper cardMapper,
 			GuestTokenHasher tokenHasher,FixedWindowRateLimiter rateLimiter,
-			RoomSseRegistry sseRegistry,RoomRoundService roundService){
+			RoomSseRegistry sseRegistry,RoomRoundService roundService,
+			DeckEligibilityService eligibilityService){
 		this.roomRepository=roomRepository;this.roomPlayerRepository=roomPlayerRepository;this.deckRepository=deckRepository;
 		this.deckCardRepository=deckCardRepository;this.gameRepository=gameRepository;this.gamePlayerRepository=gamePlayerRepository;
 		this.gameCardRepository=gameCardRepository;this.legendRepository=legendRepository;this.roundRepository=roundRepository;
 		this.cardMapper=cardMapper;this.tokenHasher=tokenHasher;this.rateLimiter=rateLimiter;this.sseRegistry=sseRegistry;this.roundService=roundService;
+		this.eligibilityService=eligibilityService;
 	}
 
 	@Transactional
@@ -68,6 +72,7 @@ public class RoomService {
 		if(request.cardsEach()!=5&&request.cardsEach()!=10&&request.cardsEach()!=15&&request.cardsEach()!=25&&request.cardsEach()!=50)
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"cardsEach must be 5, 10, 15, 25, or 50");
 		Deck deck=deckRepository.findByCodeAndActiveTrue(request.deckCode()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Deck not found: "+request.deckCode()));
+		eligibilityService.validateAvailableCards(deck.getCode(), deck.getId(), request.cardsEach());
 		String code;do code=generateCode();while(roomRepository.existsByRoomCode(code));
 		UUID roomId=UUID.randomUUID(),hostId=UUID.randomUUID();String token=tokenHasher.newToken();
 		Room room=new Room(roomId,code,request.cardsEach(),deck,request.deckCode(),"MEDIUM",Instant.now().plusSeconds(86400));
@@ -109,8 +114,8 @@ public class RoomService {
 
 	private Game createFriendGame(Room room,RoomPlayer host,RoomPlayer guest){
 		Deck deck=deckRepository.findByCodeAndActiveTrue(room.getDeckCode()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Deck not found"));
-		List<Long> ids=new java.util.ArrayList<>(deckCardRepository.findEligibleLegendIds(deck.getId()));int required=room.getCardsEach()*2;
-		if(ids.size()<required)throw new ResponseStatusException(HttpStatus.CONFLICT,"Deck has "+ids.size()+" eligible legends; "+required+" are required");
+		eligibilityService.validateAvailableCards(deck.getCode(), deck.getId(), room.getCardsEach());
+		List<Long> ids=new java.util.ArrayList<>(eligibilityService.eligibleLegendIds(deck.getId()));int required=room.getCardsEach()*2;
 		long seed=new SecureRandom().nextLong();Collections.shuffle(ids,new Random(seed));UUID gid=UUID.randomUUID();
 		Game game=new Game(gid,"FRIEND","MEDIUM",room.getCardsEach(),deck,seed);gameRepository.save(game);
 		UUID hid=UUID.randomUUID(),guestId=UUID.randomUUID();GamePlayer hp=new GamePlayer(hid,game,host.getDisplayName(),"HUMAN",1,room.getCardsEach());GamePlayer gp=new GamePlayer(guestId,game,guest.getDisplayName(),"GUEST",2,room.getCardsEach());gamePlayerRepository.save(hp);gamePlayerRepository.save(gp);

@@ -53,7 +53,7 @@ export default function CollectionPage() {
           <option value="">All roles</option>{roles.map(value => <option key={value} value={value}>{value}</option>)}
         </select>
         <select aria-label="Filter by rarity" value={rarity} onChange={e => setRarity(e.target.value)}>
-          <option value="">All rarity</option><option>COMMON</option><option>RARE</option><option>EPIC</option><option>LEGENDARY</option>
+          <option value="">All rarity</option><option>CLASSIC</option><option>RARE</option><option>EPIC</option><option>LEGEND</option>
         </select>
         <select aria-label="Filter by era" value={era} onChange={e => setEra(e.target.value)}>
           <option value="">All eras</option><option value="2000S">2000s</option><option value="2010S">2010s</option><option value="2020S">2020s</option><option value="CULT_HERO">Cult hero</option><option value="RISING_STAR">Rising star</option>
