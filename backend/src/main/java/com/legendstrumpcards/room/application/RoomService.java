@@ -28,8 +28,8 @@ import com.legendstrumpcards.game.infrastructure.GameCardRepository;
 import com.legendstrumpcards.game.infrastructure.GamePlayerRepository;
 import com.legendstrumpcards.game.infrastructure.GameRepository;
 import com.legendstrumpcards.game.infrastructure.GameRoundRepository;
-import com.legendstrumpcards.legend.Legend;
-import com.legendstrumpcards.legend.LegendRepository;
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.infrastructure.LegendRepository;
 import com.legendstrumpcards.room.domain.Room;
 import com.legendstrumpcards.room.domain.RoomPlayer;
 import com.legendstrumpcards.room.dto.*;
@@ -344,9 +344,14 @@ public class RoomService {
 	public void publishEvent(String roomCode, String eventName) {
 		try {
 			Room room = requireRoom(roomCode);
-			for (RoomPlayer p : roomPlayerRepository.findByRoomIdOrderByJoinedAtAsc(room.getId())) {
-				sseRegistry.publishEvent(roomCode, eventName, lobby(room, p));
-			}
+			java.util.Map<String, Object> signal = new java.util.LinkedHashMap<>();
+			signal.put("event", eventName);
+			signal.put("roomCode", roomCode);
+			signal.put("status", room.getStatus());
+			signal.put("gameId", room.getGame() == null ? null : room.getGame().getId().toString());
+			signal.put("roundCount", room.getGame() == null ? 0 : room.getGame().getRoundCount());
+			signal.put("updatedAt", room.getUpdatedAt() == null ? null : room.getUpdatedAt().toString());
+			sseRegistry.publishEvent(roomCode, eventName, signal);
 		} catch (RuntimeException ignored) {
 		}
 	}

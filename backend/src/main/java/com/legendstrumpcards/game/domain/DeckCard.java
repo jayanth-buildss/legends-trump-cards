@@ -6,7 +6,7 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import com.legendstrumpcards.legend.Legend;
+import com.legendstrumpcards.legend.domain.Legend;
 
 @Entity
 @Table(name="deck_cards")

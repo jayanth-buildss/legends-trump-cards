@@ -6,10 +6,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.legendstrumpcards.game.dto.CardDto;
-import com.legendstrumpcards.legend.Legend;
-import com.legendstrumpcards.legend.LegendEra;
-import com.legendstrumpcards.legend.LegendStats;
-import com.legendstrumpcards.legend.Rarity;
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.domain.LegendEra;
+import com.legendstrumpcards.legend.domain.LegendStats;
+import com.legendstrumpcards.legend.domain.Rarity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { apiFetch } from '../shared/api/client'
 import type { RoomLobby } from '../shared/api/types'
 import { Loading, ErrorState } from '../shared/components/Status'
+import { subscribeRoomEvents } from './api/roomEvents'
 import { LeaveRoomModal } from './components/LeaveRoomModal'
 
 function presenceText(status?: 'CONNECTED' | 'DISCONNECTED' | 'LEFT'): string {
@@ -47,7 +48,12 @@ export default function RoomLobbyPage() {
       return
     }
     void load(true).finally(() => setLoading(false))
-    const poll = window.setInterval(() => void load(true), 2500)
+    const unsubscribe = subscribeRoomEvents({
+      roomCode: code,
+      token,
+      onEvent: () => void load(true),
+    })
+    const poll = window.setInterval(() => void load(true), 1500)
     const heartbeat = window.setInterval(() => {
       void apiFetch<RoomLobby>(`/api/rooms/${code}/heartbeat`, {
         method: 'POST',
@@ -55,6 +61,7 @@ export default function RoomLobbyPage() {
       }).then(setRoom).catch(() => {})
     }, 12000)
     return () => {
+      unsubscribe()
       window.clearInterval(poll)
       window.clearInterval(heartbeat)
     }

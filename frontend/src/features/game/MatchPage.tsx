@@ -19,6 +19,7 @@ import { StatBattlePanel } from './components/StatBattlePanel'
 import { TrumpCard, TrumpCardBack } from './components/TrumpCard'
 import { useMatchController } from './hooks/useMatchController'
 import './styles/match.css'
+import '../../styles/war-theme.css'
 
 function DeckPile({ count, label, variant }: { count: number; label: string; variant: 'you' | 'opp' }) {
   return (
@@ -46,6 +47,7 @@ export default function MatchPage() {
     yourName,
     opponentName,
     opponentStatus,
+    syncStatus,
     roomClosed,
     closedReason,
     youAreCaller,
@@ -202,9 +204,13 @@ export default function MatchPage() {
         </div>
       </header>
 
-      {roomMode && opponentStatus !== 'CONNECTED' && (
+      {roomMode && (opponentStatus !== 'CONNECTED' || syncStatus === 'reconnecting') && (
         <div className="disconnect-banner" role="status">
-          {opponentStatus === 'LEFT' ? 'Opponent left. Room closed.' : 'Opponent reconnecting — waiting for connection…'}
+          {opponentStatus === 'LEFT'
+            ? 'Opponent left. Room closed.'
+            : opponentStatus === 'DISCONNECTED'
+              ? 'Opponent reconnecting — waiting for connection…'
+              : 'Reconnecting to live match…'}
         </div>
       )}
 

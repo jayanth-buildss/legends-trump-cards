@@ -21,8 +21,8 @@ import com.legendstrumpcards.game.infrastructure.DeckRepository;
 import com.legendstrumpcards.game.infrastructure.GameCardRepository;
 import com.legendstrumpcards.game.infrastructure.GamePlayerRepository;
 import com.legendstrumpcards.game.infrastructure.GameRepository;
-import com.legendstrumpcards.legend.Legend;
-import com.legendstrumpcards.legend.LegendRepository;
+import com.legendstrumpcards.legend.domain.Legend;
+import com.legendstrumpcards.legend.infrastructure.LegendRepository;
 
 @Service
 public class GameCreationService {
