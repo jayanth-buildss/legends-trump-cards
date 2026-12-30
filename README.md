@@ -2,6 +2,8 @@
 
 A server-authoritative cricket trump-card game built with a React/Vite frontend and a Spring Boot/JPA backend.
 
+**Play:** https://legends-trump-cards.up.railway.app
+
 ## Architecture
 
 - `frontend/`: mobile-first React and TypeScript application.

@@ -2,6 +2,20 @@
 
 Deploy **Legends Trump Cards** as a completely **separate** project and database from SquadBoard (do not share Neon databases, Railway services, or environment variables).
 
+## Production
+| | |
+|---|---|
+| User-facing URL | https://legends-trump-cards.up.railway.app |
+| Backend API (not user-facing) | https://legends-backend-production.up.railway.app |
+| Backend health | https://legends-backend-production.up.railway.app/actuator/health |
+| `CORS_ALLOWED_ORIGINS` | `https://legends-trump-cards.up.railway.app` (no trailing slash) |
+| Railway project / services | `legends-trump-cards` / `legends-frontend`, `legends-backend` |
+| Railway region | Southeast Asia, Singapore (`asia-southeast1-eqsg3a`), both services |
+
+The public domain is set on the frontend service under **Settings → Networking → Public Networking**. If it changes, update `CORS_ALLOWED_ORIGINS` on the backend and redeploy it. The old `legends-frontend-production.up.railway.app` address no longer resolves to the app.
+
+---
+
 ## Architecture
 - **Database:** Neon PostgreSQL 17 (dedicated project: `legends-trump-cards`)
 - **Backend:** Railway service (`Root Directory: backend`, builds `backend/Dockerfile`, listens on `$PORT`, `SPRING_PROFILES_ACTIVE=prod`)
