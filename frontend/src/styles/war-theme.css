@@ -89,9 +89,38 @@ html body .history-card{border-left:3px solid var(--war-gold)!important;backgrou
  html body .arena-duel{min-height:0!important}
 }
 @media(max-width:899px){
+ html body{background-attachment:scroll!important}
  html body .arena-shell,html body .bf-board{border-radius:12px!important}
  html body .arena-vs-badge{width:56px!important;height:56px!important}
 }
+
+/* iPhone Safari / WebKit 3D flip mirror fix: card back text must never show mirrored through front */
+html body .flip-scene{-webkit-perspective:1200px;perspective:1200px}
+html body .flip-inner{-webkit-transform-style:preserve-3d!important;transform-style:preserve-3d!important;will-change:transform}
+html body .flip-scene.is-flipped .flip-inner{-webkit-transform:rotateY(180deg)!important;transform:rotateY(180deg)!important}
+html body .flip-face,html body .flip-front,html body .flip-back,html body .tc-inner,html body .tc-back-inner{
+ backface-visibility:hidden!important;
+ -webkit-backface-visibility:hidden!important;
+}
+html body .flip-front{-webkit-transform:rotateY(0deg) translateZ(1px)!important;transform:rotateY(0deg) translateZ(1px)!important}
+html body .flip-back{-webkit-transform:rotateY(180deg) translateZ(1px)!important;transform:rotateY(180deg) translateZ(1px)!important}
+html body .flip-scene.is-flipped .flip-front,html body .flip-scene:not(.is-flipped) .flip-back{pointer-events:none}
+
+/* Mobile 390x844 & iPhone Safari match fit: readable cards, thumb-reachable stat buttons, zero horizontal scroll */
+@media(max-width:640px){
+ html body .topbar-inner{min-height:52px!important;padding:6px 12px!important}
+ html body .nav-tab{height:52px!important}
+ html body .battlefield-page{padding:6px 8px 14px!important;gap:6px!important}
+ html body .bf-topbar{padding:5px 8px!important;gap:6px!important}
+ html body .bf-seam{padding:10px 8px 8px!important;gap:6px!important}
+ html body .bf-vs-medallion{width:42px!important;height:42px!important;font-size:12px!important}
+ html body .winner-banner{font-size:12px!important;padding:6px 8px!important}
+ html body .stat-battle-grid{grid-template-columns:1fr 1fr!important;gap:6px!important}
+ html body .stat-battle-grid button{min-height:42px!important;padding:6px 8px!important}
+ html body .arena-shell{margin:8px!important;padding:8px!important;border-radius:14px!important}
+ html body .arena-kpi-bar{gap:6px!important;padding:8px!important;font-size:12px!important}
+}
+
 @media(prefers-reduced-motion:reduce){
  body::after,html body .arena-shell::after,html body .arena-vs-badge,html body .bf-lava-fissure,html body .bf-vs-medallion{animation:none!important}
 }
