@@ -123,4 +123,59 @@ class GameControllerIntegrationTest {
 				.andExpect(jsonPath("$.lastRound.humanCard").exists())
 				.andExpect(jsonPath("$.lastRound.opponentCard").exists());
 	}
+
+	@Test
+	void movesTiedCardsToPotAndTransfersPotAfterAWin() throws Exception {
+		jdbcTemplate.update("""
+				UPDATE legend_stats SET matches = 100, runs = 100, batting_average = 100,
+				strike_rate = 100, hundreds = 100, highest_score = 100, wickets = 100,
+				bowling_average = 100, economy = 100, catches = 100, batting_rating = 100,
+				bowling_rating = 100, fielding_rating = 100, experience_rating = 100, overall_rating = 100
+				""");
+		mockMvc.perform(post("/api/games")
+						.contentType("application/json")
+						.content("{\"deck\":\"TEST_CORE\",\"cardsEach\":5,\"difficulty\":\"MEDIUM\",\"displayName\":\"Tester\"}"))
+				.andExpect(status().isCreated());
+		UUID gameId = jdbcTemplate.queryForObject("SELECT id FROM games LIMIT 1", UUID.class);
+
+		mockMvc.perform(post("/api/games/{gameId}/rounds/1/pick", gameId)
+						.header("Idempotency-Key", "tie-round")
+						.contentType("application/json")
+						.content("{\"stat\":\"runs\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.round.tie").value(true))
+				.andExpect(jsonPath("$.game.tiePotCardCount").value(2));
+
+		UUID callerId = jdbcTemplate.queryForObject(
+				"SELECT current_turn_player_id FROM games WHERE id = ?", UUID.class, gameId);
+		UUID opponentId = jdbcTemplate.queryForObject(
+				"SELECT id FROM game_players WHERE game_id = ? AND id <> ?",
+				UUID.class, gameId, callerId);
+		jdbcTemplate.update("""
+				UPDATE legend_stats s
+				SET runs = 200
+				WHERE s.legend_id = (
+					SELECT gc.legend_id FROM game_cards gc
+					WHERE gc.game_id = ? AND gc.player_id = ? AND gc.in_tie_pot = FALSE
+					ORDER BY gc.deck_position LIMIT 1
+				)
+				""", gameId, callerId);
+		jdbcTemplate.update("""
+				UPDATE legend_stats s
+				SET runs = 50
+				WHERE s.legend_id = (
+					SELECT gc.legend_id FROM game_cards gc
+					WHERE gc.game_id = ? AND gc.player_id = ? AND gc.in_tie_pot = FALSE
+					ORDER BY gc.deck_position LIMIT 1
+				)
+				""", gameId, opponentId);
+
+		mockMvc.perform(post("/api/games/{gameId}/rounds/2/pick", gameId)
+						.header("Idempotency-Key", "win-round")
+						.contentType("application/json")
+						.content("{\"stat\":\"runs\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.round.tie").value(false))
+				.andExpect(jsonPath("$.game.tiePotCardCount").value(0));
+	}
 }

@@ -1,6 +1,6 @@
 # Legends Trump Cards
 
-A server-authoritative cricket trump-card game built with a React/Vite frontend and a Spring Boot/JPA/JdbcTemplate backend.
+A server-authoritative cricket trump-card game built with a React/Vite frontend and a Spring Boot/JPA backend.
 
 ## Architecture
 
@@ -12,6 +12,13 @@ A server-authoritative cricket trump-card game built with a React/Vite frontend 
 - `backend/src/main/resources/db/migration`: PostgreSQL/Flyway schema migrations.
 
 Game and room state is persisted in PostgreSQL. Clients do not decide round winners or receive an opponent's hidden top card before reveal.
+
+## Persistence
+
+JPA entities and Spring Data JPA repositories are the default for game, room, deck, and card persistence. PostgreSQL/JPA
+optimistic locking (`@Version`) protects game state; round operations also use a pessimistic game lock for idempotent,
+single-round updates. JdbcTemplate is not used by the game or room application slice; it is used only in test setup and
+should remain out of feature runtime code unless a future explicitly reviewed bulk/import or analytics operation requires it.
 
 The legend module is intentionally kept in a small flat vertical slice for now. It can move to `api/application/domain/infrastructure/dto` when it grows enough to justify the extra package boundaries.
 

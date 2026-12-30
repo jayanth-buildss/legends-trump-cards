@@ -1,24 +1,18 @@
 package com.legendstrumpcards.room.infrastructure;
 
-import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import com.legendstrumpcards.room.domain.Room;
+import jakarta.persistence.LockModeType;
 
-import com.legendstrumpcards.room.domain.RoomPlayerRow;
-import com.legendstrumpcards.room.domain.RoomRow;
-
-public interface RoomRepository {
-	void insertRoom(RoomRow room, Long deckId);
-	void insertPlayer(UUID playerId, UUID roomId, String displayName, String role, String tokenHash);
-	RoomRow findByCode(String roomCode);
-	RoomRow findByCodeForUpdate(String roomCode);
-	RoomPlayerRow findPlayerByToken(String roomCode, String tokenHash);
-	RoomPlayerRow findHost(UUID roomId);
-	RoomPlayerRow findGuest(UUID roomId);
-	List<RoomPlayerRow> findPlayers(UUID roomId);
-	void setPlayerConnected(UUID playerId);
-	void setReady(UUID roomId);
-	void setStatusAndGame(UUID roomId, String status, UUID gameId);
-	void setStatus(UUID roomId, String status);
-	void touch(UUID roomId);
-	boolean roomCodeExists(String roomCode);
+public interface RoomRepository extends JpaRepository<Room,UUID> {
+	Optional<Room> findByRoomCode(String roomCode);
+	boolean existsByRoomCode(String roomCode);
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select r from Room r where r.roomCode=:roomCode")
+	Optional<Room> findByRoomCodeForUpdate(@Param("roomCode") String roomCode);
 }
