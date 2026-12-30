@@ -71,12 +71,14 @@ export type JoinRoomResponse = {
 }
 
 export type RoomPlayer = {
-  id: string
+  id?: string
+  playerId?: string
   displayName: string
   role: 'HOST' | 'GUEST'
   ready: boolean
   connectionStatus: 'CONNECTED' | 'DISCONNECTED'
-  currentPlayer: boolean
+  currentPlayer?: boolean
+  isCaller?: boolean
 }
 
 export type RoomLobby = {
@@ -87,6 +89,7 @@ export type RoomLobby = {
   deckCode: string
   difficulty: string
   players: RoomPlayer[]
+  viewerRole?: 'HOST' | 'GUEST'
   currentTurnPlayerId: string | null
   currentTurnIsViewer?: boolean
   callerCardCount: number

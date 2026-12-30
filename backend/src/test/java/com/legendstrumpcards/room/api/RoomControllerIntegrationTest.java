@@ -89,7 +89,25 @@ class RoomControllerIntegrationTest {
 		mockMvc.perform(get("/api/rooms/{roomCode}", roomCode)
 						.header("X-Guest-Token", hostToken))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("READY"));
+				.andExpect(jsonPath("$.status").value("READY"))
+				.andExpect(jsonPath("$.viewerRole").value("HOST"))
+				.andExpect(jsonPath("$.players[0].currentPlayer").value(true))
+				.andExpect(jsonPath("$.players[0].isCaller").value(true))
+				.andExpect(jsonPath("$.players[1].currentPlayer").value(false));
+
+		mockMvc.perform(get("/api/rooms/{roomCode}", roomCode)
+						.header("X-Guest-Token", guestToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("READY"))
+				.andExpect(jsonPath("$.viewerRole").value("GUEST"))
+				.andExpect(jsonPath("$.players[0].currentPlayer").value(false))
+				.andExpect(jsonPath("$.players[1].currentPlayer").value(true))
+				.andExpect(jsonPath("$.players[1].isCaller").value(true));
+
+		// Guest cannot start the match (403 Forbidden).
+		mockMvc.perform(post("/api/rooms/{roomCode}/start", roomCode)
+						.header("X-Guest-Token", guestToken))
+				.andExpect(status().isForbidden());
 
 		MvcResult start = mockMvc.perform(post("/api/rooms/{roomCode}/start", roomCode)
 						.header("X-Guest-Token", hostToken))
@@ -99,6 +117,13 @@ class RoomControllerIntegrationTest {
 				.andReturn();
 		UUID gameId = UUID.fromString(JsonPath.read(
 				start.getResponse().getContentAsString(), "$.gameId"));
+
+		// Duplicate host start is idempotent and returns the same active gameId.
+		mockMvc.perform(post("/api/rooms/{roomCode}/start", roomCode)
+						.header("X-Guest-Token", hostToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("PLAYING"))
+				.andExpect(jsonPath("$.gameId").value(gameId.toString()));
 
 		UUID currentTurn = jdbc.queryForObject(
 				"SELECT current_turn_player_id FROM games WHERE id = ?", UUID.class, gameId);

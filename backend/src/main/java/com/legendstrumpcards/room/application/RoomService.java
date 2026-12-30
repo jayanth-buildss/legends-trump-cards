@@ -100,7 +100,19 @@ public class RoomService {
 	@Transactional
 	public RoomLobbyDto reconnect(String roomCode,String token){Room room=requireRoom(roomCode);RoomPlayer caller=requirePlayer(room,token);caller.setConnected();roomPlayerRepository.save(caller);RoomLobbyDto dto=lobby(room,caller);publish(roomCode);return dto;}
 	@Transactional
-	public RoomLobbyDto start(String roomCode,String token){Room room=roomRepository.findByRoomCodeForUpdate(roomCode).orElseThrow();RoomPlayer host=requireHost(room,token);RoomPlayer guest=requireGuest(room);if(!List.of("READY","WAITING").contains(room.getStatus()))throw new ResponseStatusException(HttpStatus.CONFLICT,"Room cannot be started");Game game=createFriendGame(room,host,guest);room.setGame(game);room.setStatus("PLAYING");roomRepository.save(room);publish(roomCode);return lobby(room,host);}
+	public RoomLobbyDto start(String roomCode,String token){
+		Room room=roomRepository.findByRoomCodeForUpdate(roomCode).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Room not found"));
+		RoomPlayer host=requireHost(room,token);
+		// Idempotent start: duplicate click or retry returns the active game instead of 409.
+		if("PLAYING".equals(room.getStatus())&&room.getGame()!=null){
+			return lobby(room,host);
+		}
+		RoomPlayer guest=requireGuest(room);
+		if(!List.of("READY","WAITING").contains(room.getStatus()))throw new ResponseStatusException(HttpStatus.CONFLICT,"Room cannot be started");
+		Game game=createFriendGame(room,host,guest);
+		room.setGame(game);room.setStatus("PLAYING");roomRepository.save(room);publish(roomCode);
+		return lobby(room,host);
+	}
 	@Transactional
 	public RoomLobbyDto rematch(String roomCode,String token){Room room=roomRepository.findByRoomCodeForUpdate(roomCode).orElseThrow();RoomPlayer host=requireHost(room,token);RoomPlayer guest=requireGuest(room);if(!List.of("PLAYING","COMPLETED").contains(room.getStatus())&&room.getGame()==null)throw new ResponseStatusException(HttpStatus.CONFLICT,"Cannot rematch before a game");Game game=createFriendGame(room,host,guest);room.setGame(game);room.setStatus("PLAYING");roomRepository.save(room);publish(roomCode);return lobby(room,host);}
 	@Transactional
@@ -132,13 +144,17 @@ public class RoomService {
 	}
 	public void publish(String roomCode){try{Room room=requireRoom(roomCode);for(RoomPlayer p:roomPlayerRepository.findByRoomIdOrderByJoinedAtAsc(room.getId()))sseRegistry.publish(roomCode,lobby(room,p));}catch(RuntimeException ignored){}}
 	private RoomLobbyDto lobby(Room room,RoomPlayer caller){
-		List<RoomPlayerDto> players=roomPlayerRepository.findByRoomIdOrderByJoinedAtAsc(room.getId()).stream().map(p->new RoomPlayerDto(p.getId(),p.getDisplayName(),p.getRole(),p.isReady(),p.getConnectionStatus(),p.getId().equals(caller.getId()))).toList();
+		List<RoomPlayerDto> players=roomPlayerRepository.findByRoomIdOrderByJoinedAtAsc(room.getId()).stream()
+				.map(p->{
+					boolean isSelf=p.getId().equals(caller.getId());
+					return new RoomPlayerDto(p.getId(),p.getDisplayName(),p.getRole(),p.isReady(),p.getConnectionStatus(),isSelf,isSelf);
+				}).toList();
 		UUID gid=room.getGame()==null?null:room.getGame().getId();UUID turn=null;boolean turnIsViewer=false;int callerCount=0,opponentCount=0;CardDto callerTop=null;com.legendstrumpcards.game.dto.RoundDto last=null;int pot=0;
 		if(gid!=null){Game game=gameRepository.findById(gid).orElseThrow();turn=game.getCurrentTurnPlayer()==null?null:game.getCurrentTurnPlayer().getId();pot=game.getTiePotCardCount();
 			UUID callerGame=gamePlayerRepository.findByGameIdAndPlayerType(gid,"HOST".equals(caller.getRole())?"HUMAN":"GUEST").orElseThrow().getId();turnIsViewer=turn!=null&&turn.equals(callerGame);callerCount=(int)gameCardRepository.countByGameIdAndPlayerIdAndInTiePotFalse(gid,callerGame);callerTop=gameCardRepository.findTopCard(gid,callerGame).map(cardMapper::map).orElse(null);
 			String opposite="HOST".equals(caller.getRole())?"GUEST":"HUMAN";UUID opp=gamePlayerRepository.findByGameIdAndPlayerType(gid,opposite).orElseThrow().getId();opponentCount=(int)gameCardRepository.countByGameIdAndPlayerIdAndInTiePotFalse(gid,opp);
 			var r=roundRepository.findLast(gid);if(r.isPresent())last=com.legendstrumpcards.game.application.RoomLobbyRoundMapper.map(r.get(),gamePlayerRepository.findByGameIdAndPlayerType(gid,"HUMAN").orElseThrow(),cardMapper);}
-		return new RoomLobbyDto(room.getRoomCode(),room.getStatus(),gid,room.getCardsEach(),room.getDeckCode(),room.getDifficulty(),players,turn,turnIsViewer,callerCount,opponentCount,pot,callerTop,last,room.getUpdatedAt());
+		return new RoomLobbyDto(room.getRoomCode(),room.getStatus(),gid,room.getCardsEach(),room.getDeckCode(),room.getDifficulty(),players,caller.getRole(),turn,turnIsViewer,callerCount,opponentCount,pot,callerTop,last,room.getUpdatedAt());
 	}
 	private Room requireRoom(String code){return roomRepository.findByRoomCode(code).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Room not found")); }
 	private RoomPlayer requirePlayer(Room room,String token){return roomPlayerRepository.findByRoomIdAndGuestTokenHash(room.getId(),tokenHasher.hash(token)).orElseThrow(()->new ResponseStatusException(HttpStatus.FORBIDDEN,"Wrong guest token")); }
