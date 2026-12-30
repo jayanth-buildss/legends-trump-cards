@@ -18,7 +18,9 @@ body::after{content:"";position:fixed;inset:-20% 0;z-index:0;pointer-events:none
 /* Header & global war chrome */
 html body .topbar{background:linear-gradient(180deg,rgba(3,6,16,.94),rgba(10,10,24,.88))!important;border-bottom:1px solid rgba(212,164,55,.68)!important;box-shadow:0 10px 34px rgba(0,0,0,.58);backdrop-filter:blur(8px)}
 html body .brand-mark{border:1px solid var(--war-gold)!important;background:radial-gradient(circle at 50% 35%,#24365f,#071426 68%)!important;color:var(--war-gold2)!important;box-shadow:0 0 18px rgba(212,164,55,.35)}
-html body .brand-text,html body .home-title{color:#fff3d6!important;text-shadow:0 3px 0 #3a2405,0 0 28px rgba(212,164,55,.28)}
+html body .brand-text,html body .home-title{color:#fff3d6!important;text-shadow:0 2px 14px rgba(0,0,0,.78),0 0 24px rgba(212,164,55,.22)}
+html body .brand-text strong{background:none!important;color:#fde68a!important;-webkit-text-fill-color:#fde68a!important;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+html body .home-title span{background:none!important;color:#f5cb6c!important;-webkit-text-fill-color:#f5cb6c!important;text-shadow:0 3px 16px rgba(0,0,0,.78),0 0 28px rgba(245,203,108,.3)}
 html body .nav-tab.is-active,html body .nav-tab.active,html body .nav-tab-btn.is-active,html body .nav-tab-btn.active{color:var(--war-gold2)!important;border-color:var(--war-gold)!important}
 html body .page-container{position:relative}
 html body .home-hero{text-shadow:0 4px 24px rgba(0,0,0,.88)}
