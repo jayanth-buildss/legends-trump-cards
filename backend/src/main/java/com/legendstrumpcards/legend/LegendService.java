@@ -26,6 +26,7 @@ public class LegendService {
 			String search,
 			Pageable pageable) {
 		Specification<Legend> specification = LegendSpecifications.verified()
+				.and(LegendSpecifications.active())
 				.and(LegendSpecifications.era(era))
 				.and(LegendSpecifications.country(country))
 				.and(LegendSpecifications.role(role))
@@ -38,6 +39,7 @@ public class LegendService {
 	public LegendDetailDto findVerifiedById(Long id) {
 		Legend legend = repository.findById(id)
 				.filter(Legend::isVerified)
+				.filter(Legend::isActive)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Legend not found: " + id));
 		return LegendDetailDto.from(legend);
 	}

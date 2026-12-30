@@ -52,6 +52,9 @@ public class Legend {
 	@Column(nullable = false)
 	private boolean verified;
 
+	@Column(nullable = false)
+	private boolean active = true;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt = Instant.now();
 
@@ -87,5 +90,6 @@ public class Legend {
 	public String getSourceUrl() { return sourceUrl; }
 	public LocalDate getStatsAsOf() { return statsAsOf; }
 	public boolean isVerified() { return verified; }
+	public boolean isActive() { return active; }
 	public LegendStats getStats() { return stats; }
 }
