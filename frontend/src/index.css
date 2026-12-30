@@ -1,31 +1,32 @@
 :root {
-  --navy-950: #031926;
-  --navy-900: #062436;
-  --navy-800: #0c3550;
-  --teal-600: #0d9488;
-  --teal-500: #14b8a6;
-  --teal-100: #ccfbf1;
-  --teal-50: #f0fdfa;
-  --gold-500: #f59e0b;
-  --gold-400: #fbbf24;
-  --gold-100: #fef3c7;
-  --bg: #f1f6f9;
-  --surface: #ffffff;
-  --surface-muted: #f8fbfd;
-  --border: #d7e3ec;
-  --border-strong: #bfd1df;
-  --text: #071e31;
-  --text-muted: #4d6478;
-  --text-soft: #6c8295;
-  --green: #16a34a;
-  --red: #dc2626;
-  --shadow-sm: 0 2px 8px rgba(6, 36, 54, 0.05);
-  --shadow-md: 0 10px 28px rgba(6, 36, 54, 0.08);
-  --shadow-lg: 0 18px 42px rgba(6, 36, 54, 0.12);
+  --bg-obsidian: #060a12;
+  --bg-stone: #0c1320;
+  --bg-panel: rgba(13, 21, 36, 0.88);
+  --bg-panel-solid: #0f192b;
+  --bg-panel-raised: #142138;
+  --gold-bright: #f5cb6c;
+  --gold-mid: #d4a24c;
+  --gold-deep: #8b6523;
+  --gold-line: rgba(212, 162, 76, 0.42);
+  --gold-line-strong: rgba(245, 203, 108, 0.72);
+  --red-zone: #7f1d1d;
+  --red-glow: rgba(220, 38, 38, 0.34);
+  --blue-zone: #0f3b6e;
+  --blue-glow: rgba(37, 99, 235, 0.36);
+  --lava-orange: #f97316;
+  --lava-amber: #fbbf24;
+  --text-ivory: #f8f1e1;
+  --text-muted: #b8c2d4;
+  --text-soft: #8594ae;
+  --win-green: #22c55e;
+  --loss-red: #ef4444;
+  --tie-amber: #f59e0b;
+  --shadow-deep: 0 18px 42px rgba(0, 0, 0, 0.58);
+  --shadow-gold: 0 0 24px rgba(212, 162, 76, 0.22);
 
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--text-ivory);
+  background: var(--bg-obsidian);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -40,14 +41,14 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100svh;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg-obsidian);
+  color: var(--text-ivory);
 }
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--teal-500);
+  outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
 }
