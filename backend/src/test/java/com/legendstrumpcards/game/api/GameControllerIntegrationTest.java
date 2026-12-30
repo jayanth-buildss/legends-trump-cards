@@ -153,7 +153,7 @@ class GameControllerIntegrationTest {
 				UUID.class, gameId, callerId);
 		jdbcTemplate.update("""
 				UPDATE legend_stats s
-				SET runs = 200
+				SET matches = 200
 				WHERE s.legend_id = (
 					SELECT gc.legend_id FROM game_cards gc
 					WHERE gc.game_id = ? AND gc.player_id = ? AND gc.in_tie_pot = FALSE
@@ -162,7 +162,7 @@ class GameControllerIntegrationTest {
 				""", gameId, callerId);
 		jdbcTemplate.update("""
 				UPDATE legend_stats s
-				SET runs = 50
+				SET matches = 50
 				WHERE s.legend_id = (
 					SELECT gc.legend_id FROM game_cards gc
 					WHERE gc.game_id = ? AND gc.player_id = ? AND gc.in_tie_pot = FALSE
@@ -173,7 +173,7 @@ class GameControllerIntegrationTest {
 		mockMvc.perform(post("/api/games/{gameId}/rounds/2/pick", gameId)
 						.header("Idempotency-Key", "win-round")
 						.contentType("application/json")
-						.content("{\"stat\":\"runs\"}"))
+						.content("{\"stat\":\"matches\"}"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.round.tie").value(false))
 				.andExpect(jsonPath("$.game.tiePotCardCount").value(0));
