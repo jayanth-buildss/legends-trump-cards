@@ -7,21 +7,27 @@ import RoomCreatePage from './features/room/RoomCreatePage'
 import RoomJoinPage from './features/room/RoomJoinPage'
 import RoomLobbyPage from './features/room/RoomLobbyPage'
 import CollectionPage from './features/collection/CollectionPage'
+import { TopBar } from './features/shared/components/TopBar'
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/game/setup" element={<GameSetupPage />} />
-        <Route path="/game/:gameId" element={<MatchPage />} />
-        <Route path="/room/create" element={<RoomCreatePage />} />
-        <Route path="/room/join" element={<RoomJoinPage />} />
-        <Route path="/room/join/:code" element={<RoomJoinPage />} />
-        <Route path="/room/:code/lobby" element={<RoomLobbyPage />} />
-        <Route path="/collection" element={<CollectionPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <div className="app-frame">
+        <TopBar />
+        <div className="app-content">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/game/setup" element={<GameSetupPage />} />
+            <Route path="/game/:gameId" element={<MatchPage />} />
+            <Route path="/room/create" element={<RoomCreatePage />} />
+            <Route path="/room/join" element={<RoomJoinPage />} />
+            <Route path="/room/join/:code" element={<RoomJoinPage />} />
+            <Route path="/room/:code/lobby" element={<RoomLobbyPage />} />
+            <Route path="/collection" element={<CollectionPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </div>
     </BrowserRouter>
   )
 }

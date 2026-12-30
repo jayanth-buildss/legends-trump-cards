@@ -11,8 +11,6 @@ type MatchResultModalProps = {
   busy: boolean
   onRematch: () => void
   onChangeDeck: () => void
-  onShare: () => void
-  shareNotice: string
 }
 
 export function MatchResultModal({
@@ -25,14 +23,12 @@ export function MatchResultModal({
   busy,
   onRematch,
   onChangeDeck,
-  onShare,
-  shareNotice,
 }: MatchResultModalProps) {
   const heading = youWon === true ? 'Victory!' : youWon === false ? 'Match Over' : 'Draw!'
   const subtitle = youWon === true
-    ? 'You outplayed the deck and claimed the pot.'
+    ? 'You claimed the opponent deck and won the match.'
     : youWon === false
-      ? 'Close battle — jump back in for revenge.'
+      ? 'Close battle — jump back in for another match.'
       : 'Deadlock after all rounds.'
 
   return (
@@ -79,17 +75,13 @@ export function MatchResultModal({
       </div>
 
       <div className="end-actions">
-        <button type="button" className="primary-action" disabled={busy} onClick={onRematch}>
+        <button type="button" className="btn btn-teal" disabled={busy} onClick={onRematch}>
           {busy ? 'Starting…' : 'Rematch'}
         </button>
-        <button type="button" className="secondary-action" onClick={onChangeDeck}>
-          Change deck
-        </button>
-        <button type="button" className="secondary-action" onClick={onShare}>
-          Share result
+        <button type="button" className="btn btn-outline" onClick={onChangeDeck}>
+          Change Deck
         </button>
       </div>
-      {shareNotice && <p className="share-notice" role="status">{shareNotice}</p>}
     </section>
   )
 }

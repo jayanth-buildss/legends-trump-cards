@@ -25,7 +25,6 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
   const [history, setHistory] = useState<Round[]>([])
   const [streak, setStreak] = useState(0)
   const [rematchBusy, setRematchBusy] = useState(false)
-  const [shareNotice, setShareNotice] = useState('')
 
   const inFlightPickRef = useRef(false)
   const timersRef = useRef<number[]>([])
@@ -184,24 +183,6 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     }
   }, [navigate, roomCode, roomMode])
 
-  const shareResult = useCallback(async () => {
-    if (!game) return
-    const status = youWonMatch === true ? 'Won' : youWonMatch === false ? 'Lost' : 'Drew'
-    const text = `Legends Trump Cards — I ${status} ${game.humanCardCount}–${game.opponentCardCount} (${history.length} rounds)!`
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Legends Trump Cards', text })
-      } else {
-        await navigator.clipboard.writeText(text)
-      }
-      setShareNotice('Result copied!')
-      const id = window.setTimeout(() => setShareNotice(''), 2500)
-      timersRef.current.push(id)
-    } catch {
-      setShareNotice('Could not copy result')
-    }
-  }, [game, history.length, youWonMatch])
-
   const bestCard = useMemo<Card | null>(() => {
     const cards: Card[] = []
     if (game?.humanTopCard) cards.push(game.humanTopCard)
@@ -232,12 +213,10 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     history,
     streak,
     rematchBusy,
-    shareNotice,
     bestCard,
     biggestWin,
     load,
     pick,
     rematch,
-    shareResult,
   }
 }
