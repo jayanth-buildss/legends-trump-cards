@@ -52,11 +52,10 @@ class RoomControllerIntegrationTest {
 					""", Long.class, "room-player-" + i + "-india", "Room Player " + i, LocalDate.of(2025, 1, 1));
 			jdbc.update("""
 					INSERT INTO legend_stats (legend_id, matches, runs, batting_average, strike_rate,
-						hundreds, highest_score, wickets, bowling_average, economy, catches,
-						batting_rating, bowling_rating, fielding_rating, experience_rating, overall_rating)
-					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+						hundreds, highest_score, wickets, bowling_average, economy, catches, overall_rating)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 					""", legendId, i * 10, i * 100, i * 5.0, i * 10.0, i, i * 20,
-					i, i * 2.0, i * 0.5, i, i, i, i, i, i);
+					i, i * 2.0, i * 0.5, i, i);
 			jdbc.update("INSERT INTO deck_cards (deck_id, legend_id) VALUES (?, ?)", deckId, legendId);
 		}
 	}
@@ -171,5 +170,33 @@ class RoomControllerIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("PLAYING"))
 				.andExpect(jsonPath("$.gameId").exists());
+
+		// Heartbeat updates presence cleanly.
+		mockMvc.perform(post("/api/rooms/{roomCode}/heartbeat", roomCode)
+						.header("X-Guest-Token", guestToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("PLAYING"));
+
+		// Guest leaves mid-match -> room becomes ABANDONED, idempotent, closed room rejects further actions with 409.
+		mockMvc.perform(post("/api/rooms/{roomCode}/leave", roomCode)
+						.header("X-Guest-Token", guestToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("ABANDONED"))
+				.andExpect(jsonPath("$.closedReason").value("PLAYER_LEFT"))
+				.andExpect(jsonPath("$.closedByRole").value("GUEST"));
+
+		mockMvc.perform(post("/api/rooms/{roomCode}/leave", roomCode)
+						.header("X-Guest-Token", guestToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("ABANDONED"));
+
+		mockMvc.perform(post("/api/rooms/{roomCode}/start", roomCode)
+						.header("X-Guest-Token", hostToken))
+				.andExpect(status().isConflict());
+
+		mockMvc.perform(post("/api/rooms/{roomCode}/join", roomCode)
+						.contentType("application/json")
+						.content("{\"displayName\":\"LateJoiner\"}"))
+				.andExpect(status().isConflict());
 	}
 }

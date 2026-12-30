@@ -64,6 +64,20 @@ public class RoomController {
 		return roomService.reconnect(roomCode.toUpperCase(), token);
 	}
 
+	@PostMapping("/{roomCode}/heartbeat")
+	public RoomLobbyDto heartbeat(@PathVariable String roomCode,
+			@RequestHeader("X-Guest-Token") String token,
+			HttpServletRequest httpRequest) {
+		return roomService.heartbeat(roomCode.toUpperCase(), token, clientKey(httpRequest));
+	}
+
+	@PostMapping("/{roomCode}/leave")
+	public RoomLobbyDto leave(@PathVariable String roomCode,
+			@RequestHeader("X-Guest-Token") String token,
+			HttpServletRequest httpRequest) {
+		return roomService.leave(roomCode.toUpperCase(), token, clientKey(httpRequest));
+	}
+
 	@PostMapping("/{roomCode}/start")
 	public RoomLobbyDto start(@PathVariable String roomCode,
 			@RequestHeader("X-Guest-Token") String token) {

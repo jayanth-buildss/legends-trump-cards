@@ -170,8 +170,7 @@ public class RoundResolutionService {
 							s.getMatches(), s.getRuns(), s.getBattingAverage(), s.getStrikeRate(),
 							s.getHundreds(), s.getHighestScore(), s.isHighestScoreNotOut(),
 							s.getWickets(), s.getBowlingAverage(), s.getEconomy(), s.getCatches(),
-							s.getBattingRating(), s.getBowlingRating(), s.getFieldingRating(),
-							s.getExperienceRating(), s.getOverallRating());
+							s.getOverallRating());
 				})
 				.toList();
 	}

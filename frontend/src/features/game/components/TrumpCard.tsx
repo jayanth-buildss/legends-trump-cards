@@ -7,24 +7,6 @@ import {
   getRarityTheme,
 } from '../../shared/format/cardTheme'
 
-type MiniBarProps = {
-  label: string
-  value: number | null
-}
-
-function MiniBar({ label, value }: MiniBarProps) {
-  const pct = value == null ? 0 : Math.max(0, Math.min(100, value))
-  return (
-    <div className="tc-minibar">
-      <span className="tc-minibar-label">{label}</span>
-      <div className="tc-minibar-track" aria-hidden="true">
-        <div className="tc-minibar-fill" style={{ width: `${pct}%` }} />
-      </div>
-      <span className="tc-minibar-val">{value ?? '—'}</span>
-    </div>
-  )
-}
-
 type TrumpCardProps = {
   card: Card
   side: 'you' | 'opponent'
@@ -52,7 +34,7 @@ export function TrumpCard({ card, side, highlight = null, compact = false }: Tru
         ['--tc-accent-1' as string]: country.primary,
         ['--tc-accent-2' as string]: country.secondary,
       }}
-      aria-label={`${card.name}, ${card.country}, ${formatRoleLabel(card.role)}, ${rarity.label} rarity, overall rating ${overall}`}
+      aria-label={`${card.name}, ${card.country}, ${formatRoleLabel(card.role)}, ${rarity.label} rarity, rating ${overall}`}
     >
       <div className="tc-frame">
         <div className="tc-inner">
@@ -85,15 +67,6 @@ export function TrumpCard({ card, side, highlight = null, compact = false }: Tru
               <span>{formatRoleLabel(card.role)}</span>
             </p>
           </div>
-
-          {!compact && (
-            <div className="tc-ratings" aria-label="Player ratings">
-              <MiniBar label="BAT" value={card.battingRating} />
-              <MiniBar label="BWL" value={card.bowlingRating} />
-              <MiniBar label="FLD" value={card.fieldingRating} />
-              <MiniBar label="EXP" value={card.experienceRating} />
-            </div>
-          )}
         </div>
       </div>
     </article>

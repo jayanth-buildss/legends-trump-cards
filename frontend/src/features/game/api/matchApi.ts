@@ -8,7 +8,9 @@ export type NormalizedMatch = {
   viewerIsGuest: boolean
   opponentName: string
   yourName: string
-  opponentConnected: boolean
+  opponentStatus: 'CONNECTED' | 'DISCONNECTED' | 'LEFT'
+  roomClosed: boolean
+  closedReason: string | null
   youAreCaller: boolean
   youWonMatch: boolean | null
 }
@@ -24,6 +26,7 @@ export async function fetchMatchState(gameId: string, roomCode: string): Promise
     const viewerIsGuest = (lobby.viewerRole ?? me?.role) === 'GUEST'
     const lastRound = normalizeRoundForViewer(lobby.lastRound, viewerIsGuest)
     const isCompleted = lobby.status === 'COMPLETED'
+    const roomClosed = lobby.status === 'CLOSED' || lobby.status === 'ABANDONED' || lobby.status === 'EXPIRED'
     const youWonMatch = isCompleted
       ? (lobby.callerCardCount > lobby.opponentCardCount ? true : lobby.callerCardCount < lobby.opponentCardCount ? false : null)
       : null
@@ -49,7 +52,9 @@ export async function fetchMatchState(gameId: string, roomCode: string): Promise
       viewerIsGuest: viewerIsGuest === true,
       yourName: me?.displayName || 'You',
       opponentName: opp?.displayName || 'Opponent',
-      opponentConnected: opp ? opp.connectionStatus === 'CONNECTED' : true,
+      opponentStatus: opp?.connectionStatus ?? 'CONNECTED',
+      roomClosed,
+      closedReason: lobby.closedReason ?? null,
       youAreCaller: computeCallerIsViewer({
         roomMode: true,
         game,
@@ -70,7 +75,9 @@ export async function fetchMatchState(gameId: string, roomCode: string): Promise
     viewerIsGuest: false,
     yourName: 'You',
     opponentName: `Bot · ${game.difficulty}`,
-    opponentConnected: true,
+    opponentStatus: 'CONNECTED',
+    roomClosed: false,
+    closedReason: null,
     youAreCaller: computeCallerIsViewer({ roomMode: false, game }) && game.status === 'PLAYING',
     youWonMatch,
     game,
@@ -135,4 +142,20 @@ export async function requestRoomRematch(roomCode: string): Promise<string | nul
     headers: { 'X-Guest-Token': token },
   })
   return lobby.gameId
+}
+
+export async function sendRoomHeartbeat(roomCode: string): Promise<RoomLobby> {
+  const token = sessionStorage.getItem(`room-token:${roomCode}`) ?? ''
+  return apiFetch<RoomLobby>(`/api/rooms/${roomCode}/heartbeat`, {
+    method: 'POST',
+    headers: { 'X-Guest-Token': token },
+  })
+}
+
+export async function leaveRoomApi(roomCode: string): Promise<RoomLobby> {
+  const token = sessionStorage.getItem(`room-token:${roomCode}`) ?? ''
+  return apiFetch<RoomLobby>(`/api/rooms/${roomCode}/leave`, {
+    method: 'POST',
+    headers: { 'X-Guest-Token': token },
+  })
 }

@@ -59,15 +59,15 @@ class MatchStateRegressionIntegrationTest {
 				Long.class);
 
 		viratId = insertLegend("virat-kohli-india", "Virat Kohli", "India", "BATTER", "2010S", "LEGEND",
-				325, 15449, "58.74", "94.78", 57, 183, 5, "136.00", "6.16", 173, 94, 0, 56, 93, 56);
-		sanathId = insertLegend("sanath-jayasuriya-sri-lanka", "Sanath Jayasuriya", "Sri Lanka", "ALL_ROUNDER", "2000S", "RARE",
-				445, 13430, "32.36", "91.21", 28, 189, 323, "36.75", "4.79", 123, 68, 68, 52, 100, 71);
-		flintoffId = insertLegend("andrew-flintoff-england", "Andrew Flintoff", "England", "ALL_ROUNDER", "2000S", "CLASSIC",
-				141, 3394, "32.01", "88.82", 3, 123, 169, "24.38", "4.39", 47, 38, 51, 20, 40, 38);
+				325, 15449, "58.74", "94.78", 57, 183, 5, "136.00", "6.16", 173, 91);
+		sanathId = insertLegend("sanath-jayasuriya-sri-lanka", "Sanath Jayasuriya", "Sri Lanka", "ALL_ROUNDER", "2000S", "EPIC",
+				445, 13430, "32.36", "91.21", 28, 189, 323, "36.75", "4.79", 123, 81);
+		flintoffId = insertLegend("andrew-flintoff-england", "Andrew Flintoff", "England", "ALL_ROUNDER", "2000S", "RARE",
+				141, 3394, "32.01", "88.82", 3, 123, 169, "24.38", "4.39", 47, 73);
 
 		for (int i = 0; i < 7; i++) {
 			fillerIds[i] = insertLegend("filler-" + (i + 1) + "-test", "Filler " + (i + 1), "India", "BATTER", "2010S", "CLASSIC",
-					100, 3000 + i * 100, "35.00", "85.00", 5, 120, 10, "40.00", "5.50", 40, 50, 0, 25, 29, 25);
+					100, 3000 + i * 100, "35.00", "85.00", 5, 120, 10, "40.00", "5.50", 40, 55);
 		}
 	}
 
@@ -106,8 +106,7 @@ class MatchStateRegressionIntegrationTest {
 	private Long insertLegend(
 			String externalId, String name, String country, String role, String era, String rarity,
 			int matches, int runs, String batAvg, String sr, int hundreds, int hs,
-			int wickets, String bowlAvg, String econ, int catches,
-			int batR, int bowlR, int fieldR, int expR, int ovr) {
+			int wickets, String bowlAvg, String econ, int catches, int ovr) {
 		Long id = jdbcTemplate.queryForObject("""
 				INSERT INTO legends (external_id, name, country, role, era, rarity, source_url, stats_as_of, verified, active)
 				VALUES (?, ?, ?, ?, ?, ?, 'https://example.test/stats', ?, TRUE, TRUE)
@@ -115,11 +114,10 @@ class MatchStateRegressionIntegrationTest {
 				""", Long.class, externalId, name, country, role, era, rarity, LocalDate.of(2026, 12, 30));
 		jdbcTemplate.update("""
 				INSERT INTO legend_stats (legend_id, matches, runs, batting_average, strike_rate, hundreds, highest_score,
-					wickets, bowling_average, economy, catches, batting_rating, bowling_rating, fielding_rating,
-					experience_rating, overall_rating)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+					wickets, bowling_average, economy, catches, overall_rating)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				""", id, matches, runs, new BigDecimal(batAvg), new BigDecimal(sr), hundreds, hs,
-				wickets, new BigDecimal(bowlAvg), new BigDecimal(econ), catches, batR, bowlR, fieldR, expR, ovr);
+				wickets, new BigDecimal(bowlAvg), new BigDecimal(econ), catches, ovr);
 		jdbcTemplate.update("INSERT INTO deck_cards (deck_id, legend_id) VALUES (?, ?)", deckId, id);
 		return id;
 	}
@@ -146,7 +144,11 @@ class MatchStateRegressionIntegrationTest {
 				.andExpect(jsonPath("$.game.humanCardCount").value(6))
 				.andExpect(jsonPath("$.game.opponentCardCount").value(4))
 				.andExpect(jsonPath("$.game.callerIsViewer").value(true))
-				.andExpect(jsonPath("$.game.humanTopCard.name").value("Sanath Jayasuriya"));
+				.andExpect(jsonPath("$.game.humanTopCard.name").value("Sanath Jayasuriya"))
+				.andExpect(jsonPath("$.round.humanCard.battingRating").doesNotExist())
+				.andExpect(jsonPath("$.round.humanCard.bowlingRating").doesNotExist())
+				.andExpect(jsonPath("$.round.humanCard.fieldingRating").doesNotExist())
+				.andExpect(jsonPath("$.round.humanCard.experienceRating").doesNotExist());
 	}
 
 	@Test

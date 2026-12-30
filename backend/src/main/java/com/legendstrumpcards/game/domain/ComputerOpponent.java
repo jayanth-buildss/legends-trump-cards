@@ -10,8 +10,8 @@ import com.legendstrumpcards.game.dto.CardDto;
 import com.legendstrumpcards.legend.LegendStats;
 
 /**
- * Single server-authoritative AI stat selector.
- * Never peeks at the opponent's hidden current card.
+ * Single server-authoritative AI stat selector using pure StatComparator deck percentiles.
+ * Never depends on sub-ratings and never peeks at the opponent's hidden current card.
  */
 public final class ComputerOpponent {
 
@@ -30,15 +30,14 @@ public final class ComputerOpponent {
 	private ComputerOpponent() {
 	}
 
-	/** Convenience overload used by unit tests operating directly on LegendStats. */
+	/** Convenience overload operating directly on LegendStats. */
 	public static OdiStat select(String difficulty, LegendStats card, long seed) {
 		CardDto dto = new CardDto(
 				0L, "", "", "", "", "",
 				card.getMatches(), card.getRuns(), card.getBattingAverage(), card.getStrikeRate(),
 				card.getHundreds(), card.getHighestScore(), card.isHighestScoreNotOut(),
 				card.getWickets(), card.getBowlingAverage(), card.getEconomy(), card.getCatches(),
-				card.getBattingRating(), card.getBowlingRating(), card.getFieldingRating(),
-				card.getExperienceRating(), card.getOverallRating());
+				card.getOverallRating());
 		return select(difficulty, dto, List.of(), seed);
 	}
 
@@ -56,16 +55,13 @@ public final class ComputerOpponent {
 			return OdiStat.RUNS;
 		}
 		Random random = new Random(seed);
-		if ("EASY".equalsIgnoreCase(difficulty)) {
+		if ("EASY".equalsIgnoreCase(difficulty) || referencePool.isEmpty()) {
 			return usable.get(random.nextInt(usable.size()));
 		}
 
 		List<ScoredStat> ranked = new ArrayList<>();
 		for (OdiStat stat : usable) {
-			double pct = referencePool.isEmpty()
-					? fallbackStrength(stat, card)
-					: winPercentile(stat, card, referencePool);
-			ranked.add(new ScoredStat(stat, pct));
+			ranked.add(new ScoredStat(stat, winPercentile(stat, card, referencePool)));
 		}
 		ranked.sort(Comparator.comparingDouble(ScoredStat::score).reversed()
 				.thenComparingInt(s -> ALL_STATS.indexOf(s.stat())));
@@ -95,15 +91,6 @@ public final class ComputerOpponent {
 			compared++;
 		}
 		return compared == 0 ? 0.0 : wins / compared;
-	}
-
-	private static double fallbackStrength(OdiStat stat, CardDto c) {
-		Integer rating = switch (stat) {
-			case MATCHES, RUNS, BATTING_AVERAGE, STRIKE_RATE, HUNDREDS, HIGHEST_SCORE -> c.battingRating();
-			case WICKETS, BOWLING_AVERAGE, ECONOMY -> c.bowlingRating();
-			case CATCHES -> c.fieldingRating();
-		};
-		return rating == null ? 0.0 : rating / 100.0;
 	}
 
 	public static BigDecimal valueOf(OdiStat stat, CardDto c) {

@@ -432,13 +432,6 @@
 }
 .tc-dot { margin: 0 4px; opacity: 0.5; }
 
-.tc-ratings { display: grid; gap: 4px; position: relative; z-index: 1; }
-.tc-minibar { display: grid; grid-template-columns: 28px 1fr 22px; align-items: center; gap: 6px; font-size: 9px; font-weight: 800; }
-.tc-minibar-label { color: var(--text-soft); }
-.tc-minibar-track { height: 5px; border-radius: 999px; background: #e2ecf3; overflow: hidden; }
-.tc-minibar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal-500), #0284c7); }
-.tc-minibar-val { text-align: right; color: var(--navy-950); font-variant-numeric: tabular-nums; }
-
 /* Stacked Dark Navy Card Back */
 .tc-card-back {
   background: linear-gradient(145deg, #0ea5a4, #062436);

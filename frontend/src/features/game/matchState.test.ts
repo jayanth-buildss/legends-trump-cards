@@ -21,10 +21,6 @@ const makeCard = (legendId: number, name: string, wickets: number, battingAverag
   bowlingAverage,
   economy: bowlingAverage == null ? null : 5.0,
   catches: 100,
-  battingRating: 80,
-  bowlingRating: 40,
-  fieldingRating: 60,
-  experienceRating: 70,
   overallRating: 68,
 })
 

@@ -23,34 +23,19 @@ public class LegendRatings {
 	private String editionCode;
 	@Column(name = "formula_version", nullable = false)
 	private String formulaVersion;
-	@Column(name = "batting_rating", nullable = false)
-	private Integer battingRating;
-	@Column(name = "bowling_rating", nullable = false)
-	private Integer bowlingRating;
-	@Column(name = "fielding_rating", nullable = false)
-	private Integer fieldingRating;
-	@Column(name = "experience_rating", nullable = false)
-	private Integer experienceRating;
 	@Column(name = "overall_rating", nullable = false)
 	private Integer overallRating;
 
 	protected LegendRatings() {}
-	public LegendRatings(Legend legend, String editionCode, String formulaVersion, int batting, int bowling,
-			int fielding, int experience, int overall) {
+
+	public LegendRatings(Legend legend, String editionCode, String formulaVersion, int overall) {
 		this.legend = legend;
 		this.editionCode = editionCode;
 		this.formulaVersion = formulaVersion;
-		this.battingRating = batting;
-		this.bowlingRating = bowling;
-		this.fieldingRating = fielding;
-		this.experienceRating = experience;
 		this.overallRating = overall;
 	}
+
 	public String getEditionCode() { return editionCode; }
 	public String getFormulaVersion() { return formulaVersion; }
-	public Integer getBattingRating() { return battingRating; }
-	public Integer getBowlingRating() { return bowlingRating; }
-	public Integer getFieldingRating() { return fieldingRating; }
-	public Integer getExperienceRating() { return experienceRating; }
 	public Integer getOverallRating() { return overallRating; }
 }

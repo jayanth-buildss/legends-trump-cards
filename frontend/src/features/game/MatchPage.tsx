@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { LeaveRoomModal } from '../room/components/LeaveRoomModal'
 import { EmptyState, ErrorState } from '../shared/components/Status'
 import { formatBannerText, getStatMeta } from '../shared/format/stats'
 import { CardSkeleton } from '../shared/ui/CardSkeleton'
@@ -14,6 +16,7 @@ export default function MatchPage() {
   const [searchParams] = useSearchParams()
   const roomCode = searchParams.get('room') ?? ''
   const navigate = useNavigate()
+  const [confirmLeave, setConfirmLeave] = useState(false)
 
   const {
     game,
@@ -21,7 +24,9 @@ export default function MatchPage() {
     roomMode,
     yourName,
     opponentName,
-    opponentConnected,
+    opponentStatus,
+    roomClosed,
+    closedReason,
     youAreCaller,
     youWonMatch,
     loading,
@@ -31,6 +36,7 @@ export default function MatchPage() {
     history,
     streak,
     rematchBusy,
+    leavingBusy,
     bestCard,
     biggestWin,
     load,
@@ -38,6 +44,7 @@ export default function MatchPage() {
     triggerComputerTurn,
     nextRound,
     rematch,
+    leaveMatchRoom,
   } = useMatchController(gameId, roomCode)
 
   if (loading) {
@@ -76,6 +83,27 @@ export default function MatchPage() {
     return (
       <main className="page-container arena-shell">
         <EmptyState message="Match not found. Return home to start a new game." />
+      </main>
+    )
+  }
+
+  if (roomMode && roomClosed) {
+    const reasonText = closedReason === 'DISCONNECT_TIMEOUT'
+      ? 'Opponent disconnected. Room closed.'
+      : 'Opponent left. Room closed.'
+    return (
+      <main className="page-container narrow">
+        <div className="surface-card lobby-card" style={{ textAlign: 'center', padding: 28 }}>
+          <p className="eyebrow">Match Abandoned</p>
+          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900 }}>{reasonText}</h1>
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 14 }}>
+            This match was ended early because a player left the room. No winner was recorded.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 8 }}>
+            <button type="button" className="btn btn-teal" onClick={() => navigate('/room/create')}>Create New Room</button>
+            <button type="button" className="btn btn-outline" onClick={() => navigate('/')}>Home</button>
+          </div>
+        </div>
       </main>
     )
   }
@@ -146,9 +174,9 @@ export default function MatchPage() {
       <div className="arena-title-row">
         <div>
           <nav className="breadcrumb" aria-label="Breadcrumb">
-            <button type="button" onClick={() => navigate('/')}>Home</button>
+            <button type="button" onClick={() => (roomMode && game.status === 'PLAYING' ? setConfirmLeave(true) : navigate('/'))}>Home</button>
             <span aria-hidden="true">›</span>
-            <button type="button" onClick={() => navigate(roomMode ? '/room/create' : '/game/setup')}>
+            <button type="button" onClick={() => (roomMode && game.status === 'PLAYING' ? setConfirmLeave(true) : navigate(roomMode ? '/room/create' : '/game/setup'))}>
               {roomMode ? 'Friend Room' : 'Play'}
             </button>
             <span aria-hidden="true">›</span>
@@ -156,14 +184,21 @@ export default function MatchPage() {
           </nav>
           <h1 className="arena-heading">Match Centre</h1>
         </div>
-        <span className="live-match-pill">
-          {roomMode ? `Room ${roomCode}` : `Vs ${game.difficulty}`}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="live-match-pill">
+            {roomMode ? `Room ${roomCode}` : `Vs ${game.difficulty}`}
+          </span>
+          {roomMode && game.status === 'PLAYING' && (
+            <button type="button" className="btn btn-outline" style={{ minHeight: 34, padding: '0 12px', fontSize: 12 }} onClick={() => setConfirmLeave(true)}>
+              Leave
+            </button>
+          )}
+        </div>
       </div>
 
-      {roomMode && !opponentConnected && (
+      {roomMode && opponentStatus !== 'CONNECTED' && (
         <div className="disconnect-banner" role="status">
-          Opponent disconnected — waiting for reconnect…
+          {opponentStatus === 'LEFT' ? 'Opponent left. Room closed.' : 'Opponent reconnecting — waiting for connection…'}
         </div>
       )}
 
@@ -329,6 +364,16 @@ export default function MatchPage() {
           onChangeDeck={() => navigate(roomMode ? '/room/create' : '/game/setup')}
         />
       )}
+
+      <LeaveRoomModal
+        open={confirmLeave}
+        busy={leavingBusy}
+        onCancel={() => setConfirmLeave(false)}
+        onConfirm={() => {
+          setConfirmLeave(false)
+          void leaveMatchRoom()
+        }}
+      />
     </main>
   )
 }

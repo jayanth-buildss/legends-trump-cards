@@ -36,4 +36,5 @@ public class Game {
 	public void setRoundCount(int c){this.roundCount=c;this.updatedAt=Instant.now();}
 	public void incrementRoundCount(){roundCount++;updatedAt=Instant.now();}
 	public void complete(GamePlayer winner){status="COMPLETED";winnerPlayer=winner;updatedAt=Instant.now();}
+	public void abandon(){status="ABANDONED";winnerPlayer=null;updatedAt=Instant.now();}
 }
