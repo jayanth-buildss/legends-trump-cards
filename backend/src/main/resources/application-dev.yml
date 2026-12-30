@@ -1,0 +1,5 @@
+app:
+  seed:
+    enabled: false
+  catalog:
+    include-unverified: true

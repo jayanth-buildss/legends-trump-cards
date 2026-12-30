@@ -44,8 +44,8 @@ public class LegendService {
 
 	public LegendDetailDto findVerifiedById(Long id) {
 		Legend legend = repository.findById(id)
-				.filter(Legend::isVerified)
 				.filter(Legend::isActive)
+				.filter(candidate -> includeUnverified || candidate.isVerified())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Legend not found: " + id));
 		return LegendDetailDto.from(legend);
 	}

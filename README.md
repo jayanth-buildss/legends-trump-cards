@@ -78,6 +78,18 @@ npm run dev
 
 Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` for the backend API.
 
+## Local playtest eligibility
+
+Production defaults to verified-only legends. Set `SPRING_PROFILES_ACTIVE=dev` locally to include
+active complete/near-complete pending-audit cards in catalog and game/room deck eligibility:
+
+- `LEGEND_CORE`: 60 cards
+- `ERA_STARS`: 60 cards
+- `ALL_2026_ODI`: 120 cards
+- 50 cards each requires `ALL_2026_ODI`
+
+The default `app.catalog.include-unverified=false` is never changed by production configuration.
+
 PostgreSQL defaults to `localhost:5432`, database `legends_trump_cards`, user `legends`, and password `legends` for local Docker only. Production values must come from environment variables.
 
 ## Data and player management

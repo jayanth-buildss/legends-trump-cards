@@ -110,6 +110,13 @@ class GameControllerIntegrationTest {
 				.andExpect(jsonPath("$.lastRound").doesNotExist());
 
 		UUID gameId = jdbcTemplate.queryForObject("SELECT id FROM games LIMIT 1", UUID.class);
+		UUID humanId = jdbcTemplate.queryForObject(
+				"SELECT id FROM game_players WHERE game_id = ? AND player_type = 'HUMAN'",
+				UUID.class, gameId);
+		jdbcTemplate.update(
+				"UPDATE games SET current_turn_player_id = ? WHERE id = ?",
+				humanId, gameId);
+		entityManager.clear();
 
 		mockMvc.perform(post("/api/games/{gameId}/rounds/1/pick", gameId)
 						.header("Idempotency-Key", "round-one-test")
@@ -148,7 +155,13 @@ class GameControllerIntegrationTest {
 						.content("{\"deck\":\"TEST_CORE\",\"cardsEach\":5,\"difficulty\":\"MEDIUM\",\"displayName\":\"Tester\"}"))
 				.andExpect(status().isCreated());
 		UUID gameId = jdbcTemplate.queryForObject("SELECT id FROM games LIMIT 1", UUID.class);
-
+		UUID tieHumanId = jdbcTemplate.queryForObject(
+				"SELECT id FROM game_players WHERE game_id = ? AND player_type = 'HUMAN'",
+				UUID.class, gameId);
+		jdbcTemplate.update(
+				"UPDATE games SET current_turn_player_id = ? WHERE id = ?",
+				tieHumanId, gameId);
+		entityManager.clear();
 		mockMvc.perform(post("/api/games/{gameId}/rounds/1/pick", gameId)
 						.header("Idempotency-Key", "tie-round")
 						.contentType("application/json")

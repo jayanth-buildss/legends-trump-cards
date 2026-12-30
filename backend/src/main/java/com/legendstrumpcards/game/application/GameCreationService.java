@@ -34,12 +34,15 @@ public class GameCreationService {
 	private final DeckCardRepository deckCardRepository;
 	private final LegendRepository legendRepository;
 	private final GameQueryService queryService;
+	private final DeckEligibilityService eligibilityService;
 
 	public GameCreationService(GameRepository gameRepository,GamePlayerRepository playerRepository,
 			GameCardRepository cardRepository,DeckRepository deckRepository,DeckCardRepository deckCardRepository,
-			LegendRepository legendRepository,GameQueryService queryService){
+			LegendRepository legendRepository,GameQueryService queryService,
+			DeckEligibilityService eligibilityService){
 		this.gameRepository=gameRepository;this.playerRepository=playerRepository;this.cardRepository=cardRepository;
 		this.deckRepository=deckRepository;this.deckCardRepository=deckCardRepository;this.legendRepository=legendRepository;this.queryService=queryService;
+		this.eligibilityService=eligibilityService;
 	}
 
 	@Transactional
@@ -51,10 +54,9 @@ public class GameCreationService {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"difficulty must be EASY, MEDIUM, or HARD");
 		Deck deck=deckRepository.findByCodeAndActiveTrue(request.deck())
 				.orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Deck not found: "+request.deck()));
-		List<Long> ids=new java.util.ArrayList<>(deckCardRepository.findEligibleLegendIds(deck.getId()));
+		eligibilityService.validateAvailableCards(deck.getCode(), deck.getId(), request.cardsEach());
+		List<Long> ids=new java.util.ArrayList<>(eligibilityService.eligibleLegendIds(deck.getId()));
 		int required=request.cardsEach()*2;
-		if(ids.size()<required) throw new ResponseStatusException(HttpStatus.CONFLICT,
-				"Deck has "+ids.size()+" eligible legends; "+required+" are required");
 		long seed=new SecureRandom().nextLong();
 		Collections.shuffle(ids,new Random(seed));
 		List<Long> selected=ids.subList(0,required);
