@@ -240,7 +240,7 @@
 /* Opponent Crimson Zone (Top) */
 .bf-zone-opp {
   position: relative;
-  padding: 16px 12px 18px;
+  padding: 34px 12px 18px;
   background:
     radial-gradient(ellipse at 50% 10%, rgba(220, 38, 38, 0.42), transparent 60%),
     radial-gradient(ellipse at 18% 90%, rgba(249, 115, 22, 0.24), transparent 50%),
@@ -257,7 +257,7 @@
 /* Your Sapphire Zone (Bottom) */
 .bf-zone-you {
   position: relative;
-  padding: 18px 12px 14px;
+  padding: 18px 12px 34px;
   background:
     radial-gradient(ellipse at 50% 92%, rgba(37, 99, 235, 0.44), transparent 62%),
     radial-gradient(ellipse at 18% 12%, rgba(249, 115, 22, 0.18), transparent 48%),
@@ -622,6 +622,7 @@
     grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   }
   .bf-torch { display: flex; }
+  .bf-seam { padding: 12px 46px 10px; }
   .bf-zone-opp {
     grid-template-columns: 112px minmax(0, 1fr) 260px;
     padding: 10px 42px;

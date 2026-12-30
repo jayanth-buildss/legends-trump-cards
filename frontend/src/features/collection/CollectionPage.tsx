@@ -6,7 +6,6 @@ import {
   formatRoleLabel,
   getCountryAccent,
   getInitials,
-  getJerseyNumber,
 } from '../shared/format/cardTheme'
 import { formatStatValue, ODI_STATS } from '../shared/format/stats'
 
@@ -152,7 +151,6 @@ export default function CollectionPage() {
           {items.map(item => {
             const country = getCountryAccent(item.country)
             const initials = getInitials(item.name)
-            const jersey = getJerseyNumber(item.id, item.name)
             return (
               <button
                 type="button"
@@ -166,7 +164,6 @@ export default function CollectionPage() {
                   </div>
 
                   <div className="col-crest-row">
-                    <span className="col-jersey-bg" aria-hidden="true">{jersey}</span>
                     <span
                       className="col-crest"
                       style={{ background: `linear-gradient(145deg, ${country.primary}, ${country.secondary})` }}

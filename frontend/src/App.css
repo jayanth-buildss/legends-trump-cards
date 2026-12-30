@@ -752,7 +752,6 @@
 .col-card.rarity-legend .col-rarity-pill { background: rgba(245, 203, 108, 0.24); color: #fde68a; }
 
 .col-crest-row { display: flex; justify-content: center; align-items: center; position: relative; padding: 6px 0; }
-.col-jersey-bg { position: absolute; right: 2px; font-size: 46px; font-weight: 900; color: rgba(245, 203, 108, 0.08); line-height: 1; }
 .col-crest {
   width: 58px;
   height: 58px;
@@ -800,9 +799,18 @@
 .detail-stat-item span { color: var(--text-muted); font-weight: 600; }
 .detail-stat-item strong { color: var(--gold-bright); font-weight: 900; font-variant-numeric: tabular-nums; }
 
+@media (max-width: 639px) {
+  .topbar-nav {
+    padding-right: 18px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  }
+  .nav-tab { padding: 0 9px; font-size: 12px; }
+}
+
 /* Responsive */
 @media (min-width: 720px) {
-  .home-hero { grid-template-columns: 1.05fr 0.95fr; padding: 36px 0 40px; }
+  .home-hero { grid-template-columns: 1.05fr 0.95fr; padding: 18px 0 22px; }
   .home-primary-actions { grid-template-columns: 1fr 1fr; max-width: 520px; }
   .hero-fan { display: flex; }
   .howto-grid { grid-template-columns: repeat(3, 1fr); }
