@@ -29,7 +29,17 @@ function App() {
           </Routes>
         </div>
         <footer className="site-footer">
-          Built with <span className="footer-heart" aria-label="love">♥</span> by J — a boy who grew up loving cricket trump cards.
+          <span>
+            Built with <span className="footer-heart" aria-label="love">♥</span> by J — a boy who grew up loving cricket trump cards.
+          </span>
+          <span className="footer-sep" aria-hidden="true">·</span>
+          <a
+            href="https://github.com/jayanth-buildss/legends-trump-cards"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View source on GitHub
+          </a>
         </footer>
       </div>
     </BrowserRouter>
