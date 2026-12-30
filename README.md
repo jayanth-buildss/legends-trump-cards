@@ -13,6 +13,8 @@ A server-authoritative cricket trump-card game built with a React/Vite frontend 
 
 Game and room state is persisted in PostgreSQL. Clients do not decide round winners or receive an opponent's hidden top card before reveal.
 
+The legend module is intentionally kept in a small flat vertical slice for now. It can move to `api/application/domain/infrastructure/dto` when it grows enough to justify the extra package boundaries.
+
 ## Local setup
 
 ```powershell
@@ -57,27 +59,3 @@ When the backend is running, OpenAPI JSON is available from `/v3/api-docs` and t
 - Use Flyway migrations for schema changes.
 - Add focused unit or integration tests for every behavior change.
 - Run backend tests and frontend build before opening or merging a PR.
-
-A server-authoritative cricket trump-card game built with React, Vite, TypeScript, Spring Boot, Java 21, PostgreSQL, and Flyway.
-
-## Local development
-
-```powershell
-docker compose up -d postgres
-
-cd backend
-.\gradlew bootRun
-
-cd ../frontend
-npm run dev
-```
-
-## Verification
-
-```powershell
-cd backend
-.\gradlew test
-
-cd ../frontend
-npm run build
-```
