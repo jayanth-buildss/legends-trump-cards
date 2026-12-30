@@ -35,4 +35,4 @@ SELECT file_name, status, rows_seen, finished_at FROM import_audit ORDER BY id D
 ## 7. Quick Health Check
 - Backend: `GET http://localhost:8080/api/health` and `GET http://localhost:8080/actuator/health`
 - OpenAPI / Swagger UI: `http://localhost:8080/swagger-ui/index.html`
-- PostgreSQL: `docker compose ps`
+- PostgreSQL: `docker compose ps` (if another local project like SquadBoard occupies `5432`, run with `POSTGRES_PORT=5433` and set `DATABASE_URL=jdbc:postgresql://localhost:5433/legends_trump_cards`)

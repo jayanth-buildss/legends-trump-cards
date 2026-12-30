@@ -98,10 +98,16 @@ test('computeCallerIsViewer uses server flags for solo and friend rooms', () => 
 test('stat formatting and banner text match ODI display rules', () => {
   assert.equal(formatStatValue('runs', 15449), '15,449')
   assert.equal(formatStatValue('battingAverage', 58.74), '58.74')
+  assert.equal(formatStatValue('highestScore', 183, { notOut: true }), '183*')
+  assert.equal(formatStatValue('highestScore', 183, { notOut: false }), '183')
   assert.equal(formatStatValue('bowlingAverage', null), 'N/Q')
   assert.equal(formatStatValue('economy', null), 'N/Q')
   assert.equal(
     formatBannerText('WICKETS', 5, 169, false, false),
     'Opponent wins wickets 169 vs 5',
+  )
+  assert.equal(
+    formatBannerText('HIGHEST_SCORE', 183, 183, true, false, { humanNotOut: true, opponentNotOut: false }),
+    'You win highest score 183* vs 183',
   )
 })

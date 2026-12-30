@@ -198,6 +198,18 @@ export function useMatchController(gameId: string | undefined, roomCode: string)
     }
   }, [clearTimers, load, roomMode])
 
+  // Auto-call computer turn after a short suspense delay in solo mode; manual button remains as fallback.
+  useEffect(() => {
+    if (roomMode || !game || game.status !== 'PLAYING' || youAreCaller || phase !== 'playing' || error !== '') return
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 900
+    const id = window.setTimeout(() => {
+      if (!inFlightRef.current && phaseRef.current === 'playing') {
+        void triggerComputerTurn()
+      }
+    }, delay)
+    return () => window.clearTimeout(id)
+  }, [error, game, phase, roomMode, triggerComputerTurn, youAreCaller])
+
   // Keyboard shortcuts: 1–9, 0 to call stat; Enter/Space to advance reveal
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

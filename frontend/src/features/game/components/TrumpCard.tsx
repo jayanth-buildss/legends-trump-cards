@@ -63,7 +63,7 @@ export function TrumpCard({ card, side, highlight = null, compact = false }: Tru
           <header className="tc-head">
             <div className="tc-ovr-block">
               <strong className="tc-ovr">{overall}</strong>
-              <span className="tc-ovr-label">OVR</span>
+              <span className="tc-ovr-label">RATING</span>
             </div>
             <div className="tc-badges">
               <span className="tc-era-badge">{formatEraBadge(card.era)}</span>

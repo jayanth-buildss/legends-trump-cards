@@ -60,9 +60,12 @@ public class RoomRoundService {
 		if(callerCard==null||opponentCard==null)throw new ResponseStatusException(HttpStatus.CONFLICT,"No active top cards remain");
 		OdiStat stat=OdiStat.FROM_REQUEST.get(requestedStat);if(stat==null)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Unknown stat: "+requestedStat);
 		CardDto callerDto=cardMapper.map(callerCard),opponentDto=cardMapper.map(opponentCard);
-		BigDecimal callerValue=value(stat,callerDto),opponentValue=value(stat,opponentDto);
+		BigDecimal callerValue=com.legendstrumpcards.game.domain.ComputerOpponent.valueOf(stat,callerDto);
+		BigDecimal opponentValue=com.legendstrumpcards.game.domain.ComputerOpponent.valueOf(stat,opponentDto);
 		if(callerValue==null||opponentValue==null)throw new ResponseStatusException(HttpStatus.CONFLICT,"Selected stat is unavailable");
-		StatComparator.Result comparison=StatComparator.compare(stat,callerValue,opponentValue);
+		StatComparator.Result comparison=stat==OdiStat.HIGHEST_SCORE
+				?StatComparator.compareHighestScore(callerValue,Boolean.TRUE.equals(callerDto.highestScoreNotOut()),opponentValue,Boolean.TRUE.equals(opponentDto.highestScoreNotOut()))
+				:StatComparator.compare(stat,callerValue,opponentValue);
 		GamePlayer winner=comparison==StatComparator.Result.TIE?null:
 				comparison==StatComparator.Result.LEFT?playerRepository.findById(callerId).orElseThrow():
 				(callerId.equals(human.getId())?opponent:human);
@@ -82,5 +85,4 @@ public class RoomRoundService {
 		List<GameCard> ids=new ArrayList<>();ids.add(callerCard);ids.add(opponentCard);ids.addAll(cardRepository.findTiePotCards(game.getId()));
 		for(GameCard c:ids){c.transferTo(winner,position++);cardRepository.save(c);}game.setTiePotCardCount(0);return ids.size();
 	}
-	private BigDecimal value(OdiStat s,CardDto c){return switch(s){case MATCHES->c.matches()==null?null:BigDecimal.valueOf(c.matches());case RUNS->c.runs()==null?null:BigDecimal.valueOf(c.runs());case BATTING_AVERAGE->c.battingAverage();case STRIKE_RATE->c.strikeRate();case HUNDREDS->c.hundreds()==null?null:BigDecimal.valueOf(c.hundreds());case HIGHEST_SCORE->c.highestScore()==null?null:BigDecimal.valueOf(c.highestScore());case WICKETS->c.wickets()==null?null:BigDecimal.valueOf(c.wickets());case BOWLING_AVERAGE->c.bowlingAverage();case ECONOMY->c.economy();case CATCHES->c.catches()==null?null:BigDecimal.valueOf(c.catches());};}
 }

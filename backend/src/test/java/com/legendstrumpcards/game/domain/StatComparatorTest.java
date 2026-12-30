@@ -44,4 +44,17 @@ class StatComparatorTest {
 				StatComparator.Result.TIE,
 				StatComparator.compare(OdiStat.BOWLING_AVERAGE, null, null));
 	}
+
+	@Test
+	void highestScoreNotOutBreaksTie() {
+		assertEquals(
+				StatComparator.Result.LEFT,
+				StatComparator.compareHighestScore(new BigDecimal("183"), true, new BigDecimal("183"), false));
+		assertEquals(
+				StatComparator.Result.RIGHT,
+				StatComparator.compareHighestScore(new BigDecimal("183"), false, new BigDecimal("183"), true));
+		assertEquals(
+				StatComparator.Result.TIE,
+				StatComparator.compareHighestScore(new BigDecimal("183"), true, new BigDecimal("183"), true));
+	}
 }

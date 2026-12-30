@@ -120,10 +120,11 @@ export function formatBannerText(
   opponentValue: number | null,
   winnerIsHuman: boolean | null,
   tie: boolean,
+  options?: { humanNotOut?: boolean; opponentNotOut?: boolean },
 ): string {
   const meta = getStatMeta(pickedStat)
-  const youVal = formatStatValue(pickedStat, humanValue)
-  const oppVal = formatStatValue(pickedStat, opponentValue)
+  const youVal = formatStatValue(pickedStat, humanValue, { notOut: options?.humanNotOut })
+  const oppVal = formatStatValue(pickedStat, opponentValue, { notOut: options?.opponentNotOut })
   const statName = meta.label.toLowerCase()
   if (tie) {
     return `Tie! ${meta.label} ${youVal} vs ${oppVal} — Pot grows`

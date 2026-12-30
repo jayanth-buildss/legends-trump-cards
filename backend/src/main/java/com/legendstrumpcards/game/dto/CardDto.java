@@ -15,6 +15,7 @@ public record CardDto(
 		BigDecimal strikeRate,
 		Integer hundreds,
 		Integer highestScore,
+		Boolean highestScoreNotOut,
 		Integer wickets,
 		BigDecimal bowlingAverage,
 		BigDecimal economy,

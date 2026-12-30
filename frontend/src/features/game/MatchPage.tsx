@@ -134,6 +134,10 @@ export default function MatchPage() {
         revealed.opponentValue,
         revealed.winnerIsHuman ?? null,
         revealed.tie,
+        {
+          humanNotOut: Boolean(revealed.humanCard.highestScoreNotOut),
+          opponentNotOut: Boolean(revealed.opponentCard.highestScoreNotOut),
+        },
       )
     : null
 

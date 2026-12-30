@@ -76,12 +76,8 @@ public class SeedImportService {
 
 	@Transactional
 	public SeedDiff importAll(boolean dryRun) throws IOException {
-		try {
-			jdbcTemplate.execute("SELECT pg_advisory_xact_lock(" + (dryRun ? 61012027L : 61012026L) + ")");
-		} catch (RuntimeException ignored) {
-			// JDBC fallback for non-PostgreSQL test databases.
-		}
-		if (!dryRun) editionRepository.save(new Edition(EDITION, "2026 ODI Edition", "1"));
+		acquireAdvisoryLock(dryRun ? 61012027L : 61012026L);
+		if (!dryRun) editionRepository.save(new Edition(EDITION, "2026 ODI Edition", "1.1"));
 
 		SeedDiff.Builder diff = SeedDiff.builder();
 		int order = 0;
@@ -140,6 +136,7 @@ public class SeedImportService {
 				ratings.batting(), ratings.bowling(), ratings.fielding(), ratings.experience(), ratings.overall()));
 		stats.setMatches(r.matches()); stats.setRuns(r.runs()); stats.setBattingAverage(r.battingAverage());
 		stats.setStrikeRate(r.strikeRate()); stats.setHundreds(r.hundreds()); stats.setHighestScore(r.highestScore());
+		stats.setHighestScoreNotOut(r.highestScoreNotOut());
 		stats.setWickets(r.wickets()); stats.setBowlingAverage(r.bowlingAverage()); stats.setEconomy(r.economy());
 		stats.setCatches(r.catches());
 		stats.setBattingRating(ratings.batting()); stats.setBowlingRating(ratings.bowling());
@@ -214,6 +211,13 @@ public class SeedImportService {
 				""", EDITION, file, sha, status, rowsSeen,
 				diff.inserted(), diff.updated(), diff.unchanged(), String.join("; ", diff.changedExternalIds()),
 				Timestamp.from(Instant.now()));
+	}
+
+	private void acquireAdvisoryLock(long lockKey) {
+		String product = jdbcTemplate.execute((java.sql.Connection conn) -> conn.getMetaData().getDatabaseProductName());
+		if (product != null && product.toLowerCase().contains("postgresql")) {
+			jdbcTemplate.execute("SELECT pg_advisory_xact_lock(" + lockKey + ")");
+		}
 	}
 
 	private static String sha256(byte[] bytes) {

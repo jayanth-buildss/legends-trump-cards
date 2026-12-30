@@ -42,6 +42,9 @@ public class LegendStats {
 	@Column(name = "highest_score", nullable = false)
 	private Integer highestScore;
 
+	@Column(name = "highest_score_not_out", nullable = false)
+	private boolean highestScoreNotOut = false;
+
 	@Column(nullable = false)
 	private Integer wickets;
 
@@ -69,7 +72,7 @@ public class LegendStats {
 	private Integer overallRating;
 
 	@Column(name = "formula_version", nullable = false)
-	private String formulaVersion = "1.0";
+	private String formulaVersion = "1.1";
 
 	protected LegendStats() {
 	}
@@ -102,6 +105,7 @@ public class LegendStats {
 	public BigDecimal getStrikeRate() { return strikeRate; }
 	public Integer getHundreds() { return hundreds; }
 	public Integer getHighestScore() { return highestScore; }
+	public boolean isHighestScoreNotOut() { return highestScoreNotOut; }
 	public Integer getWickets() { return wickets; }
 	public BigDecimal getBowlingAverage() { return bowlingAverage; }
 	public BigDecimal getEconomy() { return economy; }
@@ -119,6 +123,7 @@ public class LegendStats {
 	public void setStrikeRate(BigDecimal strikeRate) { this.strikeRate = strikeRate; }
 	public void setHundreds(Integer hundreds) { this.hundreds = hundreds; }
 	public void setHighestScore(Integer highestScore) { this.highestScore = highestScore; }
+	public void setHighestScoreNotOut(boolean highestScoreNotOut) { this.highestScoreNotOut = highestScoreNotOut; }
 	public void setWickets(Integer wickets) { this.wickets = wickets; }
 	public void setBowlingAverage(BigDecimal bowlingAverage) { this.bowlingAverage = bowlingAverage; }
 	public void setEconomy(BigDecimal economy) { this.economy = economy; }
