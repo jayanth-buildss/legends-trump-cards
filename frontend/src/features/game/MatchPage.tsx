@@ -1,178 +1,260 @@
-import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { apiFetch } from '../shared/api/client'
-import type { Card, GameState, RoomLobby, Round } from '../shared/api/types'
-import { EmptyState, ErrorState, Loading } from '../shared/components/Status'
-
-const stats: Array<{ key: string; label: string; field: keyof Card }> = [
-  { key: 'matches', label: 'Matches', field: 'matches' },
-  { key: 'runs', label: 'Runs', field: 'runs' },
-  { key: 'battingAverage', label: 'Batting avg', field: 'battingAverage' },
-  { key: 'strikeRate', label: 'Strike rate', field: 'strikeRate' },
-  { key: 'hundreds', label: 'Hundreds', field: 'hundreds' },
-  { key: 'highestScore', label: 'Highest score', field: 'highestScore' },
-  { key: 'wickets', label: 'Wickets', field: 'wickets' },
-  { key: 'bowlingAverage', label: 'Bowling avg', field: 'bowlingAverage' },
-  { key: 'economy', label: 'Economy', field: 'economy' },
-  { key: 'catches', label: 'Catches', field: 'catches' },
-]
-
-function value(card: Card, field: keyof Card) {
-  const result = card[field]
-  return result == null ? '—' : String(result)
-}
+import { EmptyState, ErrorState } from '../shared/components/Status'
+import { formatBannerText } from '../shared/format/stats'
+import { CardSkeleton } from '../shared/ui/CardSkeleton'
+import { MatchResultModal } from './components/MatchResultModal'
+import { RoundHistoryStrip } from './components/RoundHistoryStrip'
+import { StatBattlePanel } from './components/StatBattlePanel'
+import { TrumpCard, TrumpCardBack } from './components/TrumpCard'
+import { useMatchController } from './hooks/useMatchController'
+import './styles/match.css'
 
 export default function MatchPage() {
   const { gameId } = useParams()
   const [searchParams] = useSearchParams()
   const roomCode = searchParams.get('room') ?? ''
-  const roomMode = roomCode !== ''
   const navigate = useNavigate()
-  const [game, setGame] = useState<GameState | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [picking, setPicking] = useState(false)
 
-  const load = useCallback(async (silent = false) => {
-    if (!gameId) return
-    if (!silent) setError('')
-    try {
-      if (roomMode) {
-        const token = sessionStorage.getItem(`room-token:${roomCode}`) ?? ''
-        const lobby = await apiFetch<RoomLobby>(`/api/rooms/${roomCode}`, {
-          headers: { 'X-Guest-Token': token },
-        })
-        setGame({
-          gameId: lobby.gameId ?? gameId,
-          status: lobby.status,
-          cardsEach: lobby.cardsEach,
-          difficulty: lobby.difficulty,
-          humanCardCount: lobby.callerCardCount,
-          opponentCardCount: lobby.opponentCardCount,
-          tiePotCardCount: lobby.tiePotCardCount,
-          callerPlayerId: lobby.currentTurnPlayerId,
-          winnerPlayerId: null,
-          humanTopCard: lobby.callerTopCard,
-          lastRound: lobby.lastRound,
-        })
-      } else {
-        setGame(await apiFetch<GameState>(`/api/games/${gameId}`))
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load the match')
-    } finally {
-      // Loading completion is handled by the effect or explicit retry.
-    }
-  }, [gameId, roomCode, roomMode])
+  const {
+    game,
+    roomMode,
+    yourName,
+    opponentName,
+    opponentConnected,
+    youAreCaller,
+    youWonMatch,
+    loading,
+    error,
+    pickingStat,
+    phase,
+    displayRound,
+    history,
+    streak,
+    rematchBusy,
+    shareNotice,
+    bestCard,
+    biggestWin,
+    load,
+    pick,
+    rematch,
+    shareResult,
+  } = useMatchController(gameId, roomCode)
 
-  useEffect(() => {
-    void load(true).finally(() => setLoading(false))
-  }, [load])
-
-  async function pick(key: string) {
-    if (!game || !game.humanTopCard || picking) return
-    setPicking(true)
-    setError('')
-    try {
-      const roundNumber = (game.lastRound?.roundNumber ?? 0) + 1
-      if (roomMode) {
-        const token = sessionStorage.getItem(`room-token:${roomCode}`) ?? ''
-        const result = await apiFetch<{ game: GameState; round: Round }>(
-          `/api/rooms/${roomCode}/games/${gameId}/rounds/${roundNumber}/pick`,
-          {
-            method: 'POST',
-            body: JSON.stringify({ stat: key }),
-            headers: {
-              'X-Guest-Token': token,
-              'Idempotency-Key': `${gameId}-${roundNumber}`,
-            },
-          })
-        await load()
-        setGame(result.game)
-      } else {
-        const result = await apiFetch<{ game: GameState; round: Round }>(`/api/games/${game.gameId}/rounds/${roundNumber}/pick`, {
-          method: 'POST',
-          body: JSON.stringify({ stat: key }),
-          headers: { 'Idempotency-Key': `${game.gameId}-${roundNumber}` },
-        })
-        setGame(result.game)
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not pick the stat')
-    } finally {
-      setPicking(false)
-    }
+  if (loading) {
+    return (
+      <main className="arena-shell">
+        <header className="arena-header">
+          <button type="button" className="arena-back" aria-label="Back to home" onClick={() => navigate('/')}>←</button>
+          <div className="arena-header-center">
+            <span className="arena-eyebrow">2026 ODI Edition</span>
+            <strong className="arena-title">Preparing pitch…</strong>
+          </div>
+          <span className="arena-round-pill">R1</span>
+        </header>
+        <section className="arena-duel">
+          <CardSkeleton label="Loading your card" />
+          <div className="arena-vs-badge">VS</div>
+          <CardSkeleton label="Loading opponent card" />
+        </section>
+      </main>
+    )
   }
 
-  if (loading) return <main className="page-shell"><Loading label="Loading match…" /></main>
-  if (error) return <main className="page-shell"><ErrorState message={error} onRetry={() => void load()} /></main>
-  if (!game) return <main className="page-shell"><EmptyState message="Match not found." /></main>
+  if (error && !game) {
+    return (
+      <main className="arena-shell">
+        <header className="arena-header">
+          <button type="button" className="arena-back" aria-label="Back to home" onClick={() => navigate('/')}>←</button>
+          <div className="arena-header-center">
+            <span className="arena-eyebrow">Match</span>
+            <strong className="arena-title">Unavailable</strong>
+          </div>
+          <span className="arena-round-pill">—</span>
+        </header>
+        <ErrorState message={error} onRetry={() => void load()} />
+      </main>
+    )
+  }
 
-  const card = game.humanTopCard
-  const last = game.lastRound
-  const roundOver = game.status === 'COMPLETED'
+  if (!game) {
+    return (
+      <main className="arena-shell">
+        <EmptyState message="Match not found. Return home to start a new game." />
+      </main>
+    )
+  }
+
+  const isCompleted = game.status === 'COMPLETED'
+  const showReveal = (phase === 'revealing' || phase === 'settled') && displayRound != null
+  const currentRoundNumber = (game.lastRound?.roundNumber ?? 0) + (isCompleted ? 0 : 1)
+
+  const turnLabel = isCompleted
+    ? 'Match complete'
+    : game.tiePotCardCount > 0
+      ? 'Tie pot battle'
+      : youAreCaller
+        ? 'Your call'
+        : 'Opponent calling'
+
+  const turnTone = isCompleted
+    ? 'done'
+    : game.tiePotCardCount > 0
+      ? 'pot'
+      : youAreCaller
+        ? 'you'
+        : 'opp'
+
+  const cardHighlight = showReveal && displayRound
+    ? (displayRound.tie ? 'tie' : displayRound.winnerIsHuman === true ? 'win' : 'loss')
+    : null
+
+  const oppHighlight = showReveal && displayRound
+    ? (displayRound.tie ? 'tie' : displayRound.winnerIsHuman === false ? 'win' : 'loss')
+    : null
+
+  const bannerText = showReveal && displayRound
+    ? formatBannerText(
+        displayRound.pickedStat,
+        displayRound.humanValue,
+        displayRound.opponentValue,
+        displayRound.winnerIsHuman ?? null,
+        displayRound.tie,
+      )
+    : null
+
+  const yourCardToShow = showReveal && displayRound && phase === 'revealing'
+    ? displayRound.humanCard
+    : game.humanTopCard
+
+  const oppCardRevealed = showReveal && displayRound ? displayRound.opponentCard : null
 
   return (
-    <main className="match-shell">
-      <header className="match-header">
-        <button type="button" className="icon-button" aria-label="Back to home" onClick={() => navigate('/')}>←</button>
-        <div><span>Match</span><strong>{game.status === 'COMPLETED' ? 'Complete' : 'In play'}</strong></div>
-        <span className="round-number">Round {(last?.roundNumber ?? 0) + (roundOver ? 0 : 1)}</span>
+    <main className={`arena-shell phase-${phase}`}>
+      <header className="arena-header">
+        <button type="button" className="arena-back" aria-label="Back to home" onClick={() => navigate('/')}>
+          ←
+        </button>
+        <div className="arena-header-center">
+          <span className={`turn-pill tone-${turnTone}`}>{turnLabel}</span>
+          <strong className="arena-title">{roomMode ? `Room ${roomCode}` : `Vs ${game.difficulty}`}</strong>
+        </div>
+        <span className="arena-round-pill">R{currentRoundNumber}</span>
       </header>
 
-      <section className="score-row" aria-label="Card counts">
-        <div><span>You</span><strong>{game.humanCardCount}</strong></div>
-        <div className="pot"><span>Tie pot</span><strong>{game.tiePotCardCount}</strong></div>
-        <div><span>Opponent</span><strong>{game.opponentCardCount}</strong></div>
+      {roomMode && !opponentConnected && (
+        <div className="disconnect-banner" role="status">
+          Opponent disconnected — waiting for reconnect…
+        </div>
+      )}
+
+      {error && (
+        <div className="inline-banner-error" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={() => void load()}>Retry</button>
+        </div>
+      )}
+
+      <section className="arena-scoreboard" aria-label="Match scoreboard">
+        <div className={`score-side score-you ${cardHighlight === 'win' ? 'score-bump' : ''}`}>
+          <span className="score-name">{yourName}</span>
+          <div className="score-num-row">
+            <strong className="score-num">{game.humanCardCount}</strong>
+            {streak >= 2 && (
+              <span className="streak-pill" aria-label={`${streak} win streak`}>
+                {streak}x
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className={`score-pot ${game.tiePotCardCount > 0 ? 'pot-active' : ''}`}>
+          <span>Tie pot</span>
+          <strong>{game.tiePotCardCount}</strong>
+        </div>
+
+        <div className={`score-side score-opp ${oppHighlight === 'win' ? 'score-bump' : ''}`}>
+          <span className="score-name">{opponentName}</span>
+          <strong className="score-num">{game.opponentCardCount}</strong>
+        </div>
       </section>
 
-      <section className="cards-table" aria-label="Current cards">
-        <article className="player-card opponent-card">
-          <div className="card-back" aria-label="Opponent card hidden"><span>LEGENDS</span></div>
-          {last && <div className="reveal-values"><strong>{last.opponentCard.name}</strong>{last.pickedStat && <span>{last.pickedStat}: {last.opponentValue}</span>}</div>}
-        </article>
-        {card && (
-          <article className="player-card">
-            <div className="card-image" role="img" aria-label={card.name}><span>{card.name.slice(0, 1)}</span></div>
-            <div className="card-title"><strong>{card.name}</strong><span>{card.country} · {card.role}</span></div>
-          </article>
+      {phase === 'colliding' && <div className="impact-flash" aria-hidden="true" />}
+
+      <section className="arena-duel" aria-label="Current cards duel">
+        <div className={`duel-slot slot-you ${phase === 'colliding' ? 'collide-you' : ''}`}>
+          {yourCardToShow ? (
+            <TrumpCard card={yourCardToShow} side="you" highlight={cardHighlight} />
+          ) : (
+            <CardSkeleton label="No active card" />
+          )}
+        </div>
+
+        <div className="arena-vs-badge" aria-hidden="true">VS</div>
+
+        <div className={`duel-slot slot-opp flip-scene ${showReveal && oppCardRevealed ? 'is-flipped' : ''} ${phase === 'colliding' ? 'collide-opp' : ''}`}>
+          <div className="flip-inner">
+            <div className="flip-face flip-front">
+              <TrumpCardBack
+                deckCount={game.opponentCardCount}
+                tiePotCount={game.tiePotCardCount}
+                thinking={!youAreCaller && !isCompleted && !roomMode}
+                difficulty={game.difficulty}
+              />
+            </div>
+            <div className="flip-face flip-back">
+              {oppCardRevealed && (
+                <TrumpCard card={oppCardRevealed} side="opponent" highlight={oppHighlight} />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="banner-slot" aria-live="polite">
+        {bannerText ? (
+          <div className={`winner-banner tone-${displayRound?.tie ? 'tie' : displayRound?.winnerIsHuman === true ? 'win' : 'loss'}`}>
+            {bannerText}
+          </div>
+        ) : (
+          <div className="winner-banner tone-idle">
+            {isCompleted
+              ? 'All rounds complete'
+              : youAreCaller
+                ? 'Pick a stat to reveal the opponent card'
+                : 'Waiting for opponent to pick a stat'}
+          </div>
         )}
-      </section>
+      </div>
 
-      {!roundOver ? (
-        <section className="stat-grid" aria-label="Choose a stat">
-          {stats.map(stat => (
-            <button type="button" key={stat.key} disabled={picking || !card} onClick={() => void pick(stat.key)}>
-              <span>{stat.label}</span><strong>{card ? value(card, stat.field) : '—'}</strong>
-            </button>
-          ))}
-        </section>
-      ) : (
-        <section className="result-panel" aria-live="polite">
-          <p className="eyebrow">Result</p>
-          <h2>{game.winnerPlayerId ? 'Match complete' : 'Match complete'}</h2>
-            <button type="button" className="primary-action" onClick={async () => {
-              if (roomMode) {
-                const token = sessionStorage.getItem(`room-token:${roomCode}`) ?? ''
-                const lobby = await apiFetch<RoomLobby>(`/api/rooms/${roomCode}/rematch`, {
-                  method: 'POST',
-                  headers: { 'X-Guest-Token': token },
-                })
-                if (lobby.gameId) navigate(`/game/${lobby.gameId}?room=${roomCode}`)
-              } else {
-                navigate('/game/setup')
-              }
-            }}>Rematch</button>
-        </section>
+      {!isCompleted && game.humanTopCard && (
+        <StatBattlePanel
+          card={yourCardToShow ?? game.humanTopCard}
+          revealedRound={displayRound}
+          phase={phase}
+          canPick={youAreCaller}
+          disabledReason={roomMode ? 'Waiting for opponent turn in room' : 'Computer is choosing a stat…'}
+          pickingStat={pickingStat}
+          onPick={key => void pick(key)}
+        />
       )}
 
-      {last && (
-        <aside className="round-result" aria-live="polite">
-          <span>{last.tie ? 'Tie — pot grows' : 'Round resolved'}</span>
-          {last.pickedStat && <strong>{last.pickedStat}: {last.humanValue} vs {last.opponentValue}</strong>}
-        </aside>
+      {isCompleted && (
+        <MatchResultModal
+          youWon={youWonMatch}
+          youScore={game.humanCardCount}
+          opponentScore={game.opponentCardCount}
+          rounds={history}
+          bestCard={bestCard}
+          biggestWin={biggestWin}
+          busy={rematchBusy}
+          onRematch={() => void rematch()}
+          onChangeDeck={() => navigate(roomMode ? '/room/create' : '/game/setup')}
+          onShare={() => void shareResult()}
+          shareNotice={shareNotice}
+        />
       )}
-      {game.callerPlayerId && <p className="caller">Caller: {game.callerPlayerId}</p>}
+
+      <RoundHistoryStrip rounds={history} />
     </main>
   )
 }

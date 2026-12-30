@@ -18,7 +18,7 @@ public class CardMapper {
 		LegendStats stats = legend.getStats();
 		return new CardDto(
 				legend.getId(), legend.getName(), legend.getCountry(), legend.getRole(),
-				legend.getRarity().name(),
+				legend.getRarity().name(), legend.getEra().getValue(),
 				stats == null ? null : stats.getMatches(), stats == null ? null : stats.getRuns(),
 				stats == null ? null : stats.getBattingAverage(), stats == null ? null : stats.getStrikeRate(),
 				stats == null ? null : stats.getHundreds(), stats == null ? null : stats.getHighestScore(),
@@ -36,6 +36,7 @@ public class CardMapper {
 				rs.getString("country"),
 				rs.getString("role"),
 				rs.getString("rarity"),
+				rs.getString("era"),
 				rs.getInt("matches"),
 				rs.getInt("runs"),
 				rs.getBigDecimal("batting_average"),

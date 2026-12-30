@@ -1,0 +1,128 @@
+import { apiFetch } from '../../shared/api/client'
+import type { GameState, RoomLobby, Round } from '../../shared/api/types'
+
+export type NormalizedMatch = {
+  game: GameState
+  roomMode: boolean
+  opponentName: string
+  yourName: string
+  opponentConnected: boolean
+  youAreCaller: boolean
+  youWonMatch: boolean | null
+}
+
+function normalizeRoundForViewer(round: Round | null, viewerIsGuest: boolean): Round | null {
+  if (!round || !viewerIsGuest) return round
+  return {
+    ...round,
+    humanValue: round.opponentValue,
+    opponentValue: round.humanValue,
+    humanCard: round.opponentCard,
+    opponentCard: round.humanCard,
+    winnerIsHuman: round.winnerIsHuman == null ? null : !round.winnerIsHuman,
+  }
+}
+
+export async function fetchMatchState(gameId: string, roomCode: string): Promise<NormalizedMatch> {
+  if (roomCode) {
+    const token = sessionStorage.getItem(`room-token:${roomCode}`) ?? ''
+    const lobby = await apiFetch<RoomLobby>(`/api/rooms/${roomCode}`, {
+      headers: { 'X-Guest-Token': token },
+    })
+    const me = lobby.players.find(p => p.currentPlayer)
+    const opp = lobby.players.find(p => !p.currentPlayer)
+    const viewerIsGuest = me?.role === 'GUEST'
+    const youAreCaller = me != null && lobby.currentTurnPlayerId != null
+      ? lobby.players.some(p => p.currentPlayer) && lobby.status === 'PLAYING'
+      : false
+
+    const lastRound = normalizeRoundForViewer(lobby.lastRound, viewerIsGuest)
+    const isCompleted = lobby.status === 'COMPLETED'
+    const youWonMatch = isCompleted
+      ? (lobby.callerCardCount > lobby.opponentCardCount ? true : lobby.callerCardCount < lobby.opponentCardCount ? false : null)
+      : null
+
+    return {
+      roomMode: true,
+      yourName: me?.displayName || 'You',
+      opponentName: opp?.displayName || 'Opponent',
+      opponentConnected: opp ? opp.connectionStatus === 'CONNECTED' : true,
+      youAreCaller,
+      youWonMatch,
+      game: {
+        gameId: lobby.gameId ?? gameId,
+        status: lobby.status,
+        cardsEach: lobby.cardsEach,
+        difficulty: lobby.difficulty,
+        humanCardCount: lobby.callerCardCount,
+        opponentCardCount: lobby.opponentCardCount,
+        tiePotCardCount: lobby.tiePotCardCount,
+        callerPlayerId: lobby.currentTurnPlayerId,
+        winnerPlayerId: null,
+        callerIsViewer: youAreCaller,
+        winnerIsViewer: youWonMatch,
+        humanTopCard: lobby.callerTopCard,
+        lastRound,
+      },
+    }
+  }
+
+  const game = await apiFetch<GameState>(`/api/games/${gameId}`)
+  const youAreCaller = game.callerIsViewer !== undefined ? game.callerIsViewer : true
+  const youWonMatch = game.status === 'COMPLETED'
+    ? (game.winnerIsViewer ?? (game.humanCardCount > game.opponentCardCount ? true : game.humanCardCount < game.opponentCardCount ? false : null))
+    : null
+
+  return {
+    roomMode: false,
+    yourName: 'You',
+    opponentName: `Bot · ${game.difficulty}`,
+    opponentConnected: true,
+    youAreCaller,
+    youWonMatch,
+    game,
+  }
+}
+
+export async function submitRoundPick(params: {
+  gameId: string
+  roomCode: string
+  roundNumber: number
+  statKey: string
+  idempotencyKey: string
+}): Promise<{ game: GameState; round: Round }> {
+  const { gameId, roomCode, roundNumber, statKey, idempotencyKey } = params
+  if (roomCode) {
+    const token = sessionStorage.getItem(`room-token:${roomCode}`) ?? ''
+    return apiFetch<{ game: GameState; round: Round }>(
+      `/api/rooms/${roomCode}/games/${gameId}/rounds/${roundNumber}/pick`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ stat: statKey }),
+        headers: {
+          'X-Guest-Token': token,
+          'Idempotency-Key': idempotencyKey,
+        },
+      },
+    )
+  }
+  return apiFetch<{ game: GameState; round: Round }>(
+    `/api/games/${gameId}/rounds/${roundNumber}/pick`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ stat: statKey }),
+      headers: {
+        'Idempotency-Key': idempotencyKey,
+      },
+    },
+  )
+}
+
+export async function requestRoomRematch(roomCode: string): Promise<string | null> {
+  const token = sessionStorage.getItem(`room-token:${roomCode}`) ?? ''
+  const lobby = await apiFetch<RoomLobby>(`/api/rooms/${roomCode}/rematch`, {
+    method: 'POST',
+    headers: { 'X-Guest-Token': token },
+  })
+  return lobby.gameId
+}

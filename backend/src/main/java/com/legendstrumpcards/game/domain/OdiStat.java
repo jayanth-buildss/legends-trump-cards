@@ -47,16 +47,16 @@ public enum OdiStat {
 
 	public BigDecimal valueFrom(LegendStats stats) {
 		return switch (this) {
-			case MATCHES -> BigDecimal.valueOf(stats.getMatches());
-			case RUNS -> BigDecimal.valueOf(stats.getRuns());
+			case MATCHES -> stats.getMatches() == null ? null : BigDecimal.valueOf(stats.getMatches());
+			case RUNS -> stats.getRuns() == null ? null : BigDecimal.valueOf(stats.getRuns());
 			case BATTING_AVERAGE -> stats.getBattingAverage();
 			case STRIKE_RATE -> stats.getStrikeRate();
-			case HUNDREDS -> BigDecimal.valueOf(stats.getHundreds());
-			case HIGHEST_SCORE -> BigDecimal.valueOf(stats.getHighestScore());
-			case WICKETS -> BigDecimal.valueOf(stats.getWickets());
+			case HUNDREDS -> stats.getHundreds() == null ? null : BigDecimal.valueOf(stats.getHundreds());
+			case HIGHEST_SCORE -> stats.getHighestScore() == null ? null : BigDecimal.valueOf(stats.getHighestScore());
+			case WICKETS -> stats.getWickets() == null ? null : BigDecimal.valueOf(stats.getWickets());
 			case BOWLING_AVERAGE -> stats.getBowlingAverage();
 			case ECONOMY -> stats.getEconomy();
-			case CATCHES -> BigDecimal.valueOf(stats.getCatches());
+			case CATCHES -> stats.getCatches() == null ? null : BigDecimal.valueOf(stats.getCatches());
 		};
 	}
 

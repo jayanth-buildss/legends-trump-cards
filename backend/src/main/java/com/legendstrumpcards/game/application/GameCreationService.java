@@ -17,7 +17,6 @@ import com.legendstrumpcards.game.domain.GameCard;
 import com.legendstrumpcards.game.domain.GamePlayer;
 import com.legendstrumpcards.game.dto.CreateGameRequest;
 import com.legendstrumpcards.game.dto.GameStateDto;
-import com.legendstrumpcards.game.infrastructure.DeckCardRepository;
 import com.legendstrumpcards.game.infrastructure.DeckRepository;
 import com.legendstrumpcards.game.infrastructure.GameCardRepository;
 import com.legendstrumpcards.game.infrastructure.GamePlayerRepository;
@@ -31,17 +30,17 @@ public class GameCreationService {
 	private final GamePlayerRepository playerRepository;
 	private final GameCardRepository cardRepository;
 	private final DeckRepository deckRepository;
-	private final DeckCardRepository deckCardRepository;
-	private final LegendRepository legendRepository;
+    private final LegendRepository legendRepository;
 	private final GameQueryService queryService;
 	private final DeckEligibilityService eligibilityService;
 
 	public GameCreationService(GameRepository gameRepository,GamePlayerRepository playerRepository,
-			GameCardRepository cardRepository,DeckRepository deckRepository,DeckCardRepository deckCardRepository,
-			LegendRepository legendRepository,GameQueryService queryService,
+			GameCardRepository cardRepository,DeckRepository deckRepository,
+							   LegendRepository legendRepository,GameQueryService queryService,
 			DeckEligibilityService eligibilityService){
 		this.gameRepository=gameRepository;this.playerRepository=playerRepository;this.cardRepository=cardRepository;
-		this.deckRepository=deckRepository;this.deckCardRepository=deckCardRepository;this.legendRepository=legendRepository;this.queryService=queryService;
+		this.deckRepository=deckRepository;
+        this.legendRepository=legendRepository;this.queryService=queryService;
 		this.eligibilityService=eligibilityService;
 	}
 

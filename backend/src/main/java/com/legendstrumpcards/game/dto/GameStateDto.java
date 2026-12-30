@@ -12,6 +12,8 @@ public record GameStateDto(
 		int tiePotCardCount,
 		UUID callerPlayerId,
 		UUID winnerPlayerId,
+		boolean callerIsViewer,
+		Boolean winnerIsViewer,
 		CardDto humanTopCard,
 		RoundDto lastRound) {
 }

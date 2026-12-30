@@ -4,6 +4,7 @@ export type Card = {
   country: string
   role: string
   rarity: string
+  era?: string | null
   matches: number | null
   runs: number | null
   battingAverage: number | null
@@ -24,11 +25,12 @@ export type Card = {
 export type Round = {
   roundNumber: number
   pickedStat: string
-  humanValue: number
-  opponentValue: number
+  humanValue: number | null
+  opponentValue: number | null
   humanCard: Card
   opponentCard: Card
   winnerPlayerId: string | null
+  winnerIsHuman?: boolean | null
   tie: boolean
   cardsTransferred: number
 }
@@ -43,6 +45,8 @@ export type GameState = {
   tiePotCardCount: number
   callerPlayerId: string | null
   winnerPlayerId: string | null
+  callerIsViewer?: boolean
+  winnerIsViewer?: boolean | null
   humanTopCard: Card | null
   lastRound: Round | null
 }

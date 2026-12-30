@@ -8,6 +8,7 @@ public record CardDto(
 		String country,
 		String role,
 		String rarity,
+		String era,
 		Integer matches,
 		Integer runs,
 		BigDecimal battingAverage,
