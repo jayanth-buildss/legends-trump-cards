@@ -41,8 +41,8 @@ class LegendControllerIntegrationTest {
 	void setUp() {
 		jdbcTemplate.update("DELETE FROM game_rounds");
 		jdbcTemplate.update("DELETE FROM game_cards");
-		jdbcTemplate.update("DELETE FROM game_players");
 		jdbcTemplate.update("DELETE FROM games");
+		jdbcTemplate.update("DELETE FROM game_players");
 		jdbcTemplate.update("DELETE FROM deck_cards");
 		statsRepository.deleteAll();
 		legendRepository.deleteAll();
